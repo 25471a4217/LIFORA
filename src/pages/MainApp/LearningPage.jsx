@@ -192,7 +192,7 @@ export default function LearningPage({ onOpenCourse }) {
 
       {/* Recommended Interactive Courses */}
       <div className="section-title" style={{ margin: '1rem 0 0.8rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#eef3ff' }}>Structured Mission Modules</h3>
+        <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text)', fontWeight: 700 }}>Structured Mission Modules</h3>
       </div>
       <div className="course-grid">
         {filteredCourses.map(course => (
@@ -321,7 +321,7 @@ export default function LearningPage({ onOpenCourse }) {
             <div>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', margin: '0.5rem 0' }}>
                 <span className="chip">Topic: {activeVideo.topic}</span>
-                <span className="chip" style={{ background: 'rgba(0, 0, 0, 0.06)', color: '#fff' }}>Duration: {activeVideo.duration}</span>
+                <span className="chip" style={{ background: 'var(--surface-strong)', color: 'var(--text)', border: '1px solid var(--border-strong)' }}>Duration: {activeVideo.duration}</span>
               </div>
               <p style={{ color: 'var(--text)', fontSize: '0.92rem', lineHeight: '1.5' }}>
                 {activeVideo.description}

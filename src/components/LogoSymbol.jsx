@@ -1,23 +1,30 @@
-export default function LogoSymbol({ id = 'grad', size = 120 }) {
-  const gradId = `logoGrad_${id}`;
+export default function LogoSymbol({ id = 'lifora', size = 40 }) {
+  const bgId = `liforaBg_${id}`;
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
+    <svg
+      viewBox="0 0 100 100"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      style={{ display: 'block', flexShrink: 0 }}
+    >
       <defs>
-        <linearGradient id={gradId} x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor="#3b5cff" />
-          <stop offset="100%" stopColor="#b46fff" />
+        <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#6c8b73" />
+          <stop offset="100%" stopColor="#465f4c" />
         </linearGradient>
       </defs>
+      <rect width="100" height="100" rx="26" fill={`url(#${bgId})`} />
       <path
-        d="M24 25 L52 25 C57 47 75 31 72 58 C70 71 58 81 40 86 L56 106"
+        d="M32 25 L32 72 Q32 76 36 76 L69 76"
         fill="none"
-        stroke={`url(#${gradId})`}
-        strokeWidth="12"
+        stroke="#FBF8F3"
+        strokeWidth="9.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="30" cy="76" r="6" fill="#70e6ff" />
-      <circle cx="68" cy="36" r="6" fill="#fff" />
+      <circle cx="67" cy="33" r="8" fill="#D9B08C" />
+      <circle cx="52" cy="52" r="4" fill="#B8CBB9" opacity="0.9" />
     </svg>
   );
 }

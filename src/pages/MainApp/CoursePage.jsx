@@ -72,29 +72,30 @@ export default function CoursePage({ courseId = 'python', onBack }) {
     <div className="page-content">
       <div className="page-header">
         <div>
-          <span className="eyebrow">Interactive Course & Video Lessons</span>
-          <h2 style={{ margin: 0 }}>{course.title}</h2>
+          <span className="eyebrow" style={{ color: 'var(--sage-600)' }}>Interactive Course &amp; Video Lessons</span>
+          <h2 style={{ margin: 0, color: 'var(--text)' }}>{course.title}</h2>
         </div>
-        <button className="ghost-btn" onClick={onBack}>← Back to Learning</button>
+        <button className="ghost-btn" style={{ color: 'var(--text)' }} onClick={onBack}>← Back to Learning</button>
       </div>
 
       <div className="course-progress" style={{ marginBottom: '1.5rem' }}>
         <div className="course-progress-bar">
           <div style={{ width: `${course.progress}%` }} />
         </div>
-        <span>{course.progress}% complete</span>
+        <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{course.progress}% complete</span>
       </div>
 
       {/* Course Materials List */}
       <div className="materials-section" style={{
-        background: 'rgba(255, 255, 255, 0.03)',
+        background: 'var(--surface)',
         border: '1px solid var(--border)',
         borderRadius: '24px',
         padding: '1.4rem',
-        marginBottom: '1.5rem'
+        marginBottom: '1.5rem',
+        boxShadow: 'var(--shadow-xs)',
       }}>
-        <h3 style={{ margin: '0 0 1rem', fontSize: '1.15rem', color: '#eef3ff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span>📚</span> Course Materials & Resources
+        <h3 style={{ margin: '0 0 1rem', fontSize: '1.15rem', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span>📚</span> Course Materials &amp; Resources
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.9rem' }}>
           {course.materials.map((m, idx) => (
@@ -107,28 +108,28 @@ export default function CoursePage({ courseId = 'python', onBack }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0.8rem 1.1rem',
-                background: 'rgba(0, 0, 0, 0.02)',
-                border: '1px solid rgba(0, 0, 0, 0.06)',
+                padding: '0.85rem 1.1rem',
+                background: 'var(--surface-strong)',
+                border: '1px solid var(--border-strong)',
                 borderRadius: '14px',
                 textDecoration: 'none',
-                color: '#76f5ff',
+                color: 'var(--sage-600)',
                 transition: 'all 0.2s ease',
               }}
               className="hover-brighten"
             >
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#ffffff' }}>{m.name}</span>
-                <span style={{ fontSize: '0.72rem', color: 'rgba(0, 0, 0, 0.4)', marginTop: '0.15rem' }}>{m.type}</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text)' }}>{m.name}</span>
+                <span style={{ fontSize: '0.76rem', color: 'var(--muted)', marginTop: '0.15rem', fontWeight: 500 }}>{m.type}</span>
               </div>
-              <span style={{ fontSize: '0.95rem' }}>↗</span>
+              <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--sage-600)' }}>↗</span>
             </a>
           ))}
         </div>
       </div>
 
       <div className="section-title" style={{ marginBottom: '1rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#eef3ff' }}>Video Modules & Lessons</h3>
+        <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text)' }}>Video Modules &amp; Lessons</h3>
       </div>
 
       <div className="module-list" style={{ display: 'grid', gap: '1rem' }}>
@@ -139,18 +140,19 @@ export default function CoursePage({ courseId = 'python', onBack }) {
             style={{
               padding: '1.2rem',
               borderRadius: '18px',
-              background: m.status === 'current' ? 'linear-gradient(135deg, rgba(51,93,209,0.25), rgba(141,92,247,0.2))' : 'rgba(255,255,255,0.03)',
-              border: m.status === 'current' ? '1px solid #86b7ff' : '1px solid var(--border)',
+              background: m.status === 'current' ? 'var(--surface-sage)' : 'var(--surface)',
+              border: m.status === 'current' ? '1.5px solid var(--sage-500)' : '1px solid var(--border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               flexWrap: 'wrap',
-              gap: '1rem'
+              gap: '1rem',
+              boxShadow: 'var(--shadow-xs)',
             }}
           >
             <div>
-              <h4 style={{ margin: '0 0 0.3rem', fontSize: '1.05rem', color: '#f1f5f9' }}>{m.title}</h4>
-              <p style={{ color: 'var(--muted)', margin: 0, fontSize: '0.88rem' }}>
+              <h4 style={{ margin: '0 0 0.3rem', fontSize: '1.05rem', color: 'var(--text)', fontWeight: 700 }}>{m.title}</h4>
+              <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.88rem', fontWeight: 500 }}>
                 ⏱ {m.duration} • {m.status === 'complete' ? '✓ Completed' : m.status === 'current' ? '▶ In progress' : '🔒 Locked'}
               </p>
             </div>
@@ -158,7 +160,12 @@ export default function CoursePage({ courseId = 'python', onBack }) {
               className={m.status === 'current' ? 'primary-btn' : 'ghost-btn'}
               disabled={m.status === 'locked'}
               onClick={() => setActiveVideo(m)}
-              style={{ padding: '0.5rem 1.2rem', borderRadius: '999px' }}
+              style={{
+                padding: '0.5rem 1.2rem',
+                borderRadius: '999px',
+                color: m.status === 'current' ? '#FFFFFF' : 'var(--text)',
+                opacity: m.status === 'locked' ? 0.55 : 1,
+              }}
             >
               {m.status === 'locked' ? 'Locked 🔒' : '▶ Watch Lesson'}
             </button>

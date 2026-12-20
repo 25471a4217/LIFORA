@@ -8,6 +8,7 @@ import { router as plannerRouter } from '../modules/planner/planner.routes.js';
 import { router as analyticsRouter } from '../modules/analytics/analytics.routes.js';
 import { router as aiRouter } from '../modules/ai/ai.routes.js';
 import { router as notificationsRouter } from '../modules/notifications/notifications.routes.js';
+import { router as adminRouter } from '../modules/admin/admin.routes.js';
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use('/planner', plannerRouter);
 router.use('/analytics', analyticsRouter);
 router.use('/ai', aiRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/admin', adminRouter);
 
 export { router };

@@ -405,8 +405,14 @@ function ContinuousGameCategoryCard({ category, onSolveReward, onBack }) {
   const [feedback, setFeedback] = useState('');
   const [isSolved, setIsSolved] = useState(false);
 
-  // Generate question dynamically based on category ID & round count
-  const questionData = generateQuestionForCategory(category.id, round);
+  const seenQuestionsRef = useRef(new Set());
+
+  // Generate fresh, non-repeating question dynamically based on category ID & round count
+  const [questionData, setQuestionData] = useState(() => {
+    const first = generateQuestionForCategory(category.id, 0);
+    seenQuestionsRef.current.add(first.question || String(first.answer));
+    return first;
+  });
 
   const resetForNextQuestion = useCallback(() => {
     setUserInput('');
@@ -415,8 +421,19 @@ function ContinuousGameCategoryCard({ category, onSolveReward, onBack }) {
     setClueVisible(false);
     setRevealed(false);
     setIsSolved(false);
-    setRound(r => r + 1);
-  }, []);
+    setRound(r => {
+      const nextRound = r + 1;
+      let candidate = generateQuestionForCategory(category.id, nextRound);
+      let tries = 0;
+      while (seenQuestionsRef.current.has(candidate.question || String(candidate.answer)) && tries < 25) {
+        tries += 1;
+        candidate = generateQuestionForCategory(category.id, nextRound + tries * 7);
+      }
+      seenQuestionsRef.current.add(candidate.question || String(candidate.answer));
+      setQuestionData(candidate);
+      return nextRound;
+    });
+  }, [category.id]);
 
   function handleCorrectAnswer(xpBonus) {
     setIsSolved(true);
@@ -683,7 +700,177 @@ export default function CoachPage() {
     return () => clearInterval(interval);
   }, [breathing, state.user.xp, updateUser]);
 
-  function sendMessage(text) {
+  const [isListening, setIsListening] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceError, setVoiceError] = useState('');
+  const recognitionRef = useRef(null);
+
+  // Voice Recorder state (MediaRecorder)
+  const [isRecordingAudio, setIsRecordingAudio] = useState(false);
+  const [recordSecs, setRecordSecs] = useState(0);
+  const [voiceNotes, setVoiceNotes] = useState([]);
+  const mediaRecRef = useRef(null);
+  const recordTimerRef = useRef(null);
+  const recordStartRef = useRef(0);
+  const audioRefs = useRef({});
+  const [playingId, setPlayingId] = useState(null);
+  const [playbackRates, setPlaybackRates] = useState({});
+  const [deleteNoteId, setDeleteNoteId] = useState(null);
+
+  const speakText = useCallback((rawText) => {
+    if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const plain = String(rawText || '').replace(/[*#`>_]/g, '').replace(/\n+/g, '. ');
+      const utter = new SpeechSynthesisUtterance(plain);
+      utter.rate = 1;
+      utter.pitch = 1;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }, [voiceEnabled]);
+
+  const toggleVoiceInput = () => {
+    setVoiceError('');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceError('Live speech-to-text is unavailable in this browser. Use the Voice Recorder below to record and send a voice note.');
+      return;
+    }
+    if (isListening && recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch (_) {}
+      setIsListening(false);
+      return;
+    }
+    try {
+      const recognition = new SpeechRec();
+      recognitionRef.current = recognition;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      setIsListening(true);
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        setIsListening(false);
+        if (transcript.trim()) {
+          setInput(transcript);
+          sendMessage(transcript, true);
+        }
+      };
+      recognition.onerror = (ev) => {
+        setIsListening(false);
+        const reason = ev?.error === 'not-allowed'
+          ? 'Microphone permission denied. Allow microphone access or use the Voice Recorder.'
+          : 'Could not recognize speech. Try speaking again or use the Voice Recorder.';
+        setVoiceError(reason);
+      };
+      recognition.onend = () => setIsListening(false);
+      recognition.start();
+    } catch (_) {
+      setIsListening(false);
+      setVoiceError('Unable to start speech recognition. Use the Voice Recorder below.');
+    }
+  };
+
+  const startAudioRecording = async () => {
+    setVoiceError('');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        setVoiceError('Microphone recording is not supported in this browser.');
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      const chosenType = preferredTypes.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+      const recorder = chosenType ? new MediaRecorder(stream, { mimeType: chosenType }) : new MediaRecorder(stream);
+      const chunks = [];
+      recordStartRef.current = Date.now();
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const elapsedSecs = Math.max(1, Math.round((Date.now() - recordStartRef.current) / 1000));
+        const finalType = recorder.mimeType || chosenType || 'audio/webm';
+        const blob = new Blob(chunks, { type: finalType });
+        if (blob.size === 0) {
+          setVoiceError('No audio was captured. Please check your microphone and try again.');
+          return;
+        }
+        const ext = finalType.includes('mp4') ? 'm4a' : finalType.includes('ogg') ? 'ogg' : 'webm';
+        const url = URL.createObjectURL(blob);
+        const noteId = Date.now();
+        setVoiceNotes((prev) => [
+          { id: noteId, url, ext, duration: elapsedSecs, label: `Voice Note (${elapsedSecs}s)` },
+          ...prev,
+        ]);
+        setPlaybackRates((prev) => ({ ...prev, [noteId]: 1 }));
+      };
+      mediaRecRef.current = recorder;
+      recorder.start(200);
+      setRecordSecs(0);
+      setIsRecordingAudio(true);
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = setInterval(() => {
+        setRecordSecs(Math.max(0, Math.round((Date.now() - recordStartRef.current) / 1000)));
+      }, 500);
+    } catch (_) {
+      setIsRecordingAudio(false);
+      setVoiceError('Microphone permission is required for the Voice Recorder.');
+    }
+  };
+
+  const stopAudioRecording = () => {
+    if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
+      mediaRecRef.current.stop();
+    }
+    clearInterval(recordTimerRef.current);
+    setIsRecordingAudio(false);
+  };
+
+  const togglePlayNote = (noteId) => {
+    const audioEl = audioRefs.current[noteId];
+    if (!audioEl) return;
+    if (playingId === noteId && !audioEl.paused) {
+      audioEl.pause();
+      setPlayingId(null);
+      return;
+    }
+    Object.entries(audioRefs.current).forEach(([id, el]) => {
+      if (el && String(id) !== String(noteId)) el.pause();
+    });
+    audioEl.playbackRate = playbackRates[noteId] || 1;
+    audioEl.play().then(() => setPlayingId(noteId)).catch(() => {
+      setVoiceError('Unable to play this recording. Try downloading it.');
+    });
+  };
+
+  const changeNoteSpeed = (noteId, rate) => {
+    setPlaybackRates((prev) => ({ ...prev, [noteId]: rate }));
+    const audioEl = audioRefs.current[noteId];
+    if (audioEl) audioEl.playbackRate = rate;
+  };
+
+  const confirmDeleteNote = (noteId) => {
+    const target = voiceNotes.find((n) => n.id === noteId);
+    if (target?.url) {
+      try { URL.revokeObjectURL(target.url); } catch (_) {}
+    }
+    if (playingId === noteId) setPlayingId(null);
+    delete audioRefs.current[noteId];
+    setVoiceNotes((prev) => prev.filter((n) => n.id !== noteId));
+    setDeleteNoteId(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearInterval(recordTimerRef.current);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch (_) {}
+      }
+    };
+  }, []);
+
+  function sendMessage(text, speakReply = false) {
     const msg = text || input.trim();
     if (!msg) return;
 
@@ -695,12 +882,12 @@ export default function CoachPage() {
       const reply = generateAIReply(msg, state.user?.focusAreas || state.selectedAreas || [], state.user?.mainGoal || state.mainGoal);
       if (reply.emotion?.mood) {
         setDetectedMood(reply.emotion.mood);
-        
+
         // Suggest a game based on the detected mood and automatically enter the game
         const matchedCategory = getCategoryForMood(reply.emotion.mood);
         if (matchedCategory) {
           reply.text += `\n\n🎮 **Mood Match Arcade**: To help shift your mindset, I suggest playing **${matchedCategory.name}**. Entering the arcade now...`;
-          
+
           setTimeout(() => {
             setActiveTab('reset');
             setActiveGameCategory(matchedCategory);
@@ -710,6 +897,9 @@ export default function CoachPage() {
       update({
         chatHistory: [...newHistory, { sender: 'ai', text: reply.text }],
       });
+      if (speakReply || voiceEnabled) {
+        speakText(reply.text);
+      }
     }, 600);
   }
 
@@ -736,25 +926,45 @@ export default function CoachPage() {
         </div>
 
         {/* Emotion Indicator Pill */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', background: 'var(--surface-strong)', padding: '0.6rem 1.2rem', borderRadius: '14px', border: '1px solid var(--border)' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Detected Mood:</span>
-          <strong style={{ color: '#76f5ff', fontSize: '0.95rem' }}>{detectedMood}</strong>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'var(--surface-strong)', padding: '0.6rem 1.2rem', borderRadius: '14px', border: '1px solid var(--border-strong)' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>Detected Mood:</span>
+          <strong style={{ color: 'var(--sage-600)', fontSize: '0.95rem' }}>{detectedMood}</strong>
         </div>
       </div>
 
-      {/* Mode Switcher Tabs */}
-      <div style={{ display: 'flex', gap: '0.8rem', marginBottom: '1.5rem' }}>
+      {/* Mode Switcher Tabs (high contrast in both Light and Dark themes) */}
+      <div style={{ display: 'flex', gap: '0.8rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
         <button
-          className={`primary-btn ${activeTab === 'chat' ? '' : 'secondary-btn'}`}
+          type="button"
           onClick={() => setActiveTab('chat')}
-          style={{ background: activeTab === 'chat' ? 'linear-gradient(135deg, #5d8bff, #8d5cf7)' : 'rgba(0, 0, 0, 0.06)' }}
+          style={{
+            padding: '0.72rem 1.3rem',
+            borderRadius: '12px',
+            fontSize: '0.94rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            border: activeTab === 'chat' ? '2px solid var(--sage-600)' : '1.5px solid var(--border-strong)',
+            background: activeTab === 'chat' ? 'var(--sage-500)' : 'var(--surface)',
+            color: activeTab === 'chat' ? '#FFFFFF' : 'var(--text)',
+            boxShadow: activeTab === 'chat' ? '0 4px 14px rgba(95,124,102,0.28)' : 'var(--shadow-xs)',
+          }}
         >
           💬 AI Coach Chat
         </button>
         <button
-          className={`primary-btn ${activeTab === 'reset' ? '' : 'secondary-btn'}`}
+          type="button"
           onClick={() => setActiveTab('reset')}
-          style={{ background: activeTab === 'reset' ? 'linear-gradient(135deg, #5d8bff, #8d5cf7)' : 'rgba(0, 0, 0, 0.06)' }}
+          style={{
+            padding: '0.72rem 1.3rem',
+            borderRadius: '12px',
+            fontSize: '0.94rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            border: activeTab === 'reset' ? '2px solid var(--sage-600)' : '1.5px solid var(--border-strong)',
+            background: activeTab === 'reset' ? 'var(--sage-500)' : 'var(--surface)',
+            color: activeTab === 'reset' ? '#FFFFFF' : 'var(--text)',
+            boxShadow: activeTab === 'reset' ? '0 4px 14px rgba(95,124,102,0.28)' : 'var(--shadow-xs)',
+          }}
         >
           🎮 Continuous Infinite Game Arcade ({totalSolved} Solved)
         </button>
@@ -799,41 +1009,187 @@ export default function CoachPage() {
               <div ref={chatEndRef} />
             </div>
 
-            <form className="chat-form" onSubmit={handleSubmit}>
+            <form className="chat-form" onSubmit={handleSubmit} style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
               <input
                 className="chat-input"
                 type="text"
                 placeholder="Talk about your mood, stress, or ask for study plans..."
                 value={input}
                 onChange={e => setInput(e.target.value)}
+                style={{ color: 'var(--text)' }}
               />
+              <button
+                type="button"
+                className={isListening ? 'primary-btn' : 'secondary-btn'}
+                onClick={toggleVoiceInput}
+                title="Speak with AI Assistant"
+              >
+                {isListening ? '🎙 Listening…' : '🎤 Voice'}
+              </button>
+              <button
+                type="button"
+                className={isRecordingAudio ? 'primary-btn' : 'secondary-btn'}
+                onClick={isRecordingAudio ? stopAudioRecording : startAudioRecording}
+                title="Record a voice note"
+              >
+                {isRecordingAudio ? `⏹ Stop (${recordSecs}s)` : '🎙️ Voice Recorder'}
+              </button>
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={() => {
+                  if (voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+                  setVoiceEnabled(v => !v);
+                }}
+                title={voiceEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+              >
+                {voiceEnabled ? '🔊' : '🔇'}
+              </button>
               <button type="submit" className="primary-btn">Send to Coach</button>
             </form>
+            {voiceNotes.length > 0 && (
+              <div style={{ marginTop: '0.85rem', display: 'grid', gap: '0.65rem' }}>
+                {voiceNotes.map((vn) => {
+                  const rate = playbackRates[vn.id] || 1;
+                  const isPlaying = playingId === vn.id;
+                  return (
+                    <div
+                      key={vn.id}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.5rem',
+                        padding: '0.75rem 0.9rem',
+                        borderRadius: '14px',
+                        background: 'var(--surface-strong)',
+                        border: '1px solid var(--border-strong)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <strong style={{ fontSize: '0.86rem', color: 'var(--text)' }}>{vn.label}</strong>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--muted)', fontWeight: 600, marginRight: '0.2rem' }}>Speed:</span>
+                          {[0.5, 1, 1.5, 2].map((spd) => (
+                            <button
+                              key={spd}
+                              type="button"
+                              onClick={() => changeNoteSpeed(vn.id, spd)}
+                              style={{
+                                padding: '0.2rem 0.48rem',
+                                fontSize: '0.74rem',
+                                fontWeight: 700,
+                                borderRadius: '7px',
+                                cursor: 'pointer',
+                                border: rate === spd ? '1.5px solid var(--sage-600)' : '1px solid var(--border-strong)',
+                                background: rate === spd ? 'var(--sage-500)' : 'var(--surface)',
+                                color: rate === spd ? '#FFFFFF' : 'var(--text)',
+                              }}
+                            >
+                              {spd}x
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <audio
+                        ref={(el) => { if (el) audioRefs.current[vn.id] = el; }}
+                        src={vn.url}
+                        preload="metadata"
+                        onEnded={() => setPlayingId(null)}
+                        controls
+                        style={{ width: '100%', height: '34px' }}
+                      />
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="primary-btn"
+                          style={{ padding: '0.38rem 0.85rem', fontSize: '0.78rem' }}
+                          onClick={() => togglePlayNote(vn.id)}
+                        >
+                          {isPlaying ? '⏸ Pause' : '▶ Play'}
+                        </button>
+                        <a
+                          href={vn.url}
+                          download={`lifora-voice-note-${vn.id}.${vn.ext || 'webm'}`}
+                          className="secondary-btn"
+                          style={{ padding: '0.38rem 0.85rem', fontSize: '0.78rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
+                        >
+                          ⬇ Download Recording
+                        </a>
+                        <button
+                          type="button"
+                          className="ghost-btn"
+                          style={{ padding: '0.38rem 0.8rem', fontSize: '0.78rem' }}
+                          onClick={() => sendMessage(`🎙️ Sent voice reflection (${vn.duration}s)`, true)}
+                        >
+                          Send to Coach
+                        </button>
+                        {deleteNoteId === vn.id ? (
+                          <div style={{ display: 'inline-flex', gap: '0.35rem', marginLeft: 'auto' }}>
+                            <button
+                              type="button"
+                              className="primary-btn"
+                              style={{ padding: '0.36rem 0.72rem', fontSize: '0.76rem', background: '#B86B6B', color: '#FFFFFF' }}
+                              onClick={() => confirmDeleteNote(vn.id)}
+                            >
+                              Confirm Delete
+                            </button>
+                            <button
+                              type="button"
+                              className="ghost-btn"
+                              style={{ padding: '0.36rem 0.65rem', fontSize: '0.76rem' }}
+                              onClick={() => setDeleteNoteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="ghost-btn"
+                            style={{ padding: '0.38rem 0.78rem', fontSize: '0.78rem', color: 'var(--accent-rose)', marginLeft: 'auto' }}
+                            onClick={() => setDeleteNoteId(vn.id)}
+                          >
+                            🗑 Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {voiceError && (
+              <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--accent-rose)', fontWeight: 600 }}>
+                {voiceError}
+              </div>
+            )}
           </article>
         </div>
       ) : (
         /* DYNAMIC CONTINUOUS INFINITE GAME ARCADE */
         <div>
           {/* Arcade Scoreboard Header */}
-          <div className="insight-card" style={{ marginBottom: '1.5rem', background: 'linear-gradient(135deg, rgba(14,25,55,0.95), rgba(29,45,82,0.9))', border: '1px solid rgba(118,245,255,0.3)' }}>
+          <div className="insight-card" style={{ marginBottom: '1.5rem', background: 'linear-gradient(135deg, #0f172a, #1e293b)', border: '1px solid rgba(118,245,255,0.35)', color: '#f8fafc' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
-                <span className="eyebrow" style={{ color: '#76f5ff' }}>DYNAMIC CONTINUOUS GAMEPLAY ENGINE</span>
-                <h3 style={{ margin: '0.2rem 0' }}>Infinite Question Supply • Never-Ending Arcade</h3>
-                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--muted)' }}>
-                  Solving a question automatically generates a fresh, unique question in that category. Keep playing as long as you like!
+                <span className="eyebrow" style={{ color: '#67e8f9' }}>DYNAMIC CONTINUOUS GAMEPLAY ENGINE</span>
+                <h3 style={{ margin: '0.2rem 0', color: '#f8fafc' }}>Infinite Question Supply • Never-Ending Arcade</h3>
+                <p style={{ margin: 0, fontSize: '0.88rem', color: '#cbd5e1' }}>
+                  Solving a question automatically generates a fresh, unique question in that category without repeating previous questions.
                 </p>
               </div>
 
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '0.8rem 1.4rem', borderRadius: '12px' }}>
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'rgba(15,23,42,0.75)', padding: '0.8rem 1.4rem', borderRadius: '12px', border: '1px solid rgba(148,163,184,0.25)' }}>
                 <div style={{ textAlign: 'center' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>TOTAL SOLVED</span>
-                  <strong style={{ fontSize: '1.4rem', color: '#76f5ff' }}>{totalSolved}</strong>
+                  <span style={{ fontSize: '0.75rem', color: '#cbd5e1', display: 'block', fontWeight: 700 }}>TOTAL SOLVED</span>
+                  <strong style={{ fontSize: '1.4rem', color: '#67e8f9' }}>{totalSolved}</strong>
                 </div>
-                <div style={{ width: '1px', height: '30px', background: 'var(--border)' }} />
+                <div style={{ width: '1px', height: '30px', background: 'rgba(148,163,184,0.35)' }} />
                 <div style={{ textAlign: 'center' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>SESSION XP</span>
-                  <strong style={{ fontSize: '1.4rem', color: '#46ecb4' }}>+{totalSolved * 20} XP</strong>
+                  <span style={{ fontSize: '0.75rem', color: '#cbd5e1', display: 'block', fontWeight: 700 }}>SESSION XP</span>
+                  <strong style={{ fontSize: '1.4rem', color: '#34d399' }}>+{totalSolved * 20} XP</strong>
                 </div>
               </div>
             </div>

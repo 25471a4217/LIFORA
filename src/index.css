@@ -15,6 +15,25 @@
   --text: #0f172a;
   --muted: #475569;
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+
+  /* ── LIFORA THEME TOKENS ── */
+  --v-orange: #FF5B35;
+  --v-orange-hover: #E84A23;
+  --v-orange-soft: #FFF2EE;
+  --v-orange-glow: rgba(255, 91, 53, 0.22);
+  --v-navy: #0B132B;
+  --v-navy-light: #1C2541;
+  --v-navy-card: #151F38;
+  --v-gold: #FFB703;
+  --v-gold-soft: #FFF9E6;
+  --v-mint: #00C9A7;
+  --v-mint-soft: #E6FAF6;
+  --v-sky: #0EA5E9;
+  --v-purple: #8B5CF6;
+  --v-coral-gradient: linear-gradient(135deg, #FF5B35 0%, #FF8A50 100%);
+  --v-dark-gradient: linear-gradient(135deg, #0B132B 0%, #1C2541 100%);
+  --v-gold-gradient: linear-gradient(135deg, #FFB703 0%, #FB8500 100%);
+  --v-mint-gradient: linear-gradient(135deg, #00C9A7 0%, #00B4D8 100%);
 }
 
 * { box-sizing: border-box; }
@@ -2333,5 +2352,272 @@ img { max-width: 100%; }
   animation: flicker 0.3s infinite alternate;
   z-index: 1;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   LIFORA APP STYLING
+════════════════════════════════════════════════════════════════════ */
+
+/* LIVE PULSE BADGE */
+.v-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FF3B30;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(255, 59, 48, 0.45);
+}
+.v-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: vPulseDot 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes vPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.7); }
+}
+
+/* PORTAL SWITCHER BUTTON */
+.portal-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(255, 91, 53, 0.12), rgba(255, 183, 3, 0.12));
+  border: 1.5px solid rgba(255, 91, 53, 0.35);
+  color: #FF5B35;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.portal-switch-pill:hover {
+  background: linear-gradient(135deg, #FF5B35, #FF7E40);
+  color: #ffffff;
+  border-color: #FF5B35;
+  box-shadow: 0 4px 16px rgba(255, 91, 53, 0.35);
+  transform: translateY(-1px);
+}
+
+/* LIFORA HERO BANNER */
+.v-hero-banner {
+  background: linear-gradient(135deg, #0B132B 0%, #151F38 60%, #1E293B 100%);
+  border-radius: 24px;
+  padding: 2rem 2.2rem;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(11, 19, 43, 0.25);
+  border: 1px solid rgba(255, 91, 53, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.v-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 91, 53, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.v-hero-greeting {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0.25rem 0 0.5rem;
+  color: #ffffff;
+}
+.v-hero-sub {
+  color: #94A3B8;
+  font-size: 0.95rem;
+  max-width: 540px;
+  line-height: 1.5;
+  margin: 0;
+}
+.v-stat-chips {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.v-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 14px;
+  border-radius: 12px;
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.v-chip.streak {
+  background: rgba(255, 91, 53, 0.15);
+  border-color: rgba(255, 91, 53, 0.35);
+  color: #FFA07A;
+}
+.v-chip.coins {
+  background: rgba(255, 183, 3, 0.15);
+  border-color: rgba(255, 183, 3, 0.35);
+  color: #FFD166;
+}
+
+/* LIFORA CARD & TABS */
+.v-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.v-card:hover {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+}
+.v-card-dark {
+  background: #111827;
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* LIFORA BUTTONS */
+.v-btn-primary {
+  background: linear-gradient(135deg, #FF5B35 0%, #FF7E40 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(255, 91, 53, 0.3);
+}
+.v-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(255, 91, 53, 0.45);
+}
+.v-btn-secondary {
+  background: #F1F5F9;
+  color: #1E293B;
+  border: 1px solid rgba(0,0,0,0.08);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+.v-btn-secondary:hover {
+  background: #E2E8F0;
+}
+
+/* DAILY CHALLENGE CARDS */
+.challenge-item {
+  background: #ffffff;
+  border: 1.5px solid #F1F5F9;
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: all 0.2s ease;
+}
+.challenge-item:hover {
+  border-color: rgba(255, 91, 53, 0.4);
+  box-shadow: 0 6px 18px rgba(255, 91, 53, 0.08);
+}
+.challenge-item.completed {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+}
+
+/* PRIVACY SCHEDULE TIMETABLE */
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.privacy-badge.private {
+  background: rgba(239, 68, 68, 0.12);
+  color: #DC2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.privacy-badge.group {
+  background: rgba(139, 92, 246, 0.12);
+  color: #7C3AED;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+.privacy-badge.public {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* FOCUS SHIELD ACTIVE BAR */
+.focus-shield-active {
+  background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+  border: 1px solid #6366F1;
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.25);
+  animation: glowPulse 2s infinite alternate;
+}
+@keyframes glowPulse {
+  0% { box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2); }
+  100% { box-shadow: 0 6px 24px rgba(99, 102, 241, 0.4); }
+}
+
+/* SUBJECT PILL CARDS */
+.v-subject-card {
+  border-radius: 16px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+.v-subject-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
 
 

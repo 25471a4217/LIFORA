@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIFORA — Personal Life Management Platform</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235f7c66'/%3E%3Cpath d='M32 24v52h38' fill='none' stroke='%23fbf8f3' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='68' cy='32' r='7' fill='%23d4a373'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --bg-cream: #F7F4EE;
+      --bg-page: #FBF9F5;
+      --surface: #FFFFFF;
+      --surface-strong: #F4F0E8;
+      --surface-sage: #EEF3EE;
+      --border: #E5E0D5;
+      --border-strong: #D5CEC0;
+      --sage-200: #C8D9C9;
+      --sage-300: #A5BFA7;
+      --sage-400: #7FA082;
+      --sage-500: #5F7C66;
+      --sage-600: #4C6652;
+      --sage-700: #3D5242;
+      --accent-rose: #B86B6B;
+      --accent-rose-soft: #F8ECEC;
+      --text: #161C18;
+      --text-secondary: #2F3A33;
+      --muted: #4B574F;
+      --shadow-xs: 0 1px 2px rgba(31,38,33,0.04);
+      --shadow: 0 12px 32px rgba(31,38,33,0.07);
+      --shadow-lg: 0 24px 60px rgba(31,38,33,0.12);
+    }
+    [data-theme='dark'] {
+      color-scheme: dark;
+      --bg-cream: #141916;
+      --bg-page: #111512;
+      --surface: #1A211C;
+      --surface-strong: #232D26;
+      --surface-sage: #1E2A21;
+      --border: #2E3A32;
+      --border-strong: #3D4C42;
+      --sage-200: #354A3B;
+      --sage-300: #6B8D72;
+      --sage-400: #87A98E;
+      --sage-500: #8EB095;
+      --sage-600: #A5C4AB;
+      --sage-700: #C2DAC6;
+      --accent-rose: #D28A8A;
+      --accent-rose-soft: #2E2020;
+      --text: #EFF2EE;
+      --text-secondary: #CCD4CC;
+      --muted: #9AA69C;
+      --shadow: 0 12px 32px rgba(0,0,0,0.36);
+      --shadow-lg: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-sans); background: var(--bg-page); color: var(--text);
+      background-image: radial-gradient(ellipse 70% 50% at 10% -5%, rgba(127,160,130,0.10), transparent 60%);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .eyebrow { color: var(--sage-600); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.35rem; display: block; }
+    .btn-primary {
+      background: var(--sage-500); color: #fff; border: 1px solid transparent; border-radius: 12px;
+      padding: 0.7rem 1.25rem; font-weight: 600; font-size: 0.9rem;
+    }
+    [data-theme='dark'] .btn-primary { color: #111512; }
+    .btn-primary:hover:not(:disabled) { background: var(--sage-600); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 0.68rem 1.15rem; font-weight: 600; font-size: 0.9rem;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-strong); border-color: var(--sage-400); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.45rem 0.85rem; font-weight: 600; font-size: 0.82rem;
+    }
+    .btn-ghost:hover { background: var(--surface-sage); color: var(--sage-600); }
+    .input, .select, .textarea {
+      width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 0.68rem 0.9rem; font-size: 0.92rem;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--sage-500); box-shadow: 0 0 0 3px rgba(95,124,102,0.14); }
+    .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 0.9; }
+    .pw-wrap { position: relative; }
+    .pw-wrap .input { padding-right: 4rem; }
+    .pw-toggle {
+      position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--sage-600); font-weight: 600; font-size: 0.78rem;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 1.35rem; box-shadow: var(--shadow-xs);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.3rem; background: var(--surface-sage);
+      color: var(--sage-700); border: 1px solid var(--sage-200); border-radius: 999px;
+      padding: 0.22rem 0.65rem; font-size: 0.74rem; font-weight: 600;
+    }
+    [data-theme='dark'] .pill { color: var(--sage-500); }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; background: none; border: none; color: var(--text); padding: 0; }
+    .brand-text { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+
+    /* Auth / Terms / Onboarding */
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem 1rem; }
+    .auth-shell { width: 100%; max-width: 460px; }
+    .auth-box { width: 100%; padding: 2rem 1.85rem; border-radius: 24px; box-shadow: var(--shadow-lg); }
+    .oauth-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+      padding: 0.8rem 1rem; border-radius: 13px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.92rem; font-weight: 600;
+    }
+    .oauth-btn:hover:not(:disabled) { border-color: var(--sage-500); background: var(--surface-sage); }
+    .oauth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert { margin-top: 0.9rem; padding: 0.72rem 0.95rem; border-radius: 12px; font-size: 0.84rem; line-height: 1.45; }
+    .alert.error { background: var(--accent-rose-soft); color: var(--accent-rose); border: 1px solid var(--accent-rose); }
+    .alert.info { background: var(--surface-sage); color: var(--sage-700); border: 1px solid var(--sage-300); }
+    [data-theme='dark'] .alert.info { color: var(--sage-500); }
+    .tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.65rem; }
+    .tag-card {
+      padding: 0.8rem; border-radius: 14px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); text-align: left; font-weight: 600; font-size: 0.86rem;
+    }
+    .tag-card.active { background: var(--surface-sage); border-color: var(--sage-500); color: var(--sage-700); }
+    [data-theme='dark'] .tag-card.active { color: var(--sage-500); }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1.2rem 0.85rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; margin-top: 1rem; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left;
+      background: transparent; border: 1px solid transparent; border-radius: 11px;
+      padding: 0.6rem 0.8rem; font-size: 0.88rem; font-weight: 500; color: var(--text-secondary);
+    }
+    .nav-item:hover { background: var(--surface-strong); color: var(--text); }
+    .nav-item.active { background: var(--surface-sage); color: var(--sage-700); border-color: var(--sage-200); font-weight: 600; }
+    [data-theme='dark'] .nav-item.active { color: var(--sage-500); }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center;
+      padding: 0.78rem 1.4rem; background: rgba(251,249,245,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); gap: 0.75rem; flex-wrap: wrap;
+    }
+    [data-theme='dark'] .topbar { background: rgba(17,21,18,0.92); }
+    .content { padding: 1.5rem; max-width: 1160px; width: 100%; margin: 0 auto; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .kpi-val { font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; margin: 0.2rem 0; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.85rem 1rem; border-radius: 14px; background: var(--bg-cream); border: 1px solid var(--border);
+    }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--sage-400);
+      background: transparent; color: #fff; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .check-circle.done { background: var(--sage-500); border-color: var(--sage-500); }
+    .chat-box { display: flex; flex-direction: column; gap: 0.65rem; max-height: 320px; overflow-y: auto; padding: 0.5rem 0; }
+    .bubble { max-width: 85%; padding: 0.75rem 1rem; border-radius: 15px; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; }
+    .bubble.ai { background: var(--surface-sage); color: var(--text); align-self: flex-start; border: 1px solid var(--sage-200); }
+    .bubble.user { background: var(--sage-500); color: #fff; align-self: flex-end; }
+    [data-theme='dark'] .bubble.user { color: #111512; }
+    .arcade-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc;
+      border: 1px solid rgba(103,232,249,0.35); border-radius: 18px; padding: 1.25rem 1.4rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .shield-banner {
+      background: linear-gradient(135deg, #312e81, #1e293b); color: #f8fafc;
+      border: 1px solid rgba(165,180,252,0.4); border-radius: 18px; padding: 1.25rem 1.4rem; margin-bottom: 1rem;
+    }
+    .emoji-btn {
+      width: 36px; height: 36px; font-size: 1.15rem; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .emoji-btn.active { border: 2px solid var(--sage-500); background: var(--surface-sage); }
+    .bottom-nav { display: none; }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) {
+      .sidebar { display: none; }
+      .content { padding: 1rem 0.9rem 5.2rem; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .bottom-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+        background: var(--surface); border-top: 1px solid var(--border); padding: 0.4rem 0.25rem;
+      }
+      .bottom-nav button {
+        flex: 1; background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 0.4rem 0.2rem; border-radius: 9px;
+      }
+      .bottom-nav button.active { background: var(--surface-sage); color: var(--sage-600); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    // Configure real OAuth Client IDs here (do NOT place client secrets in HTML).
+    window.LIFORA_OAUTH_CONFIG = window.LIFORA_OAUTH_CONFIG || {
+      googleClientId: '',
+      microsoftClientId: '',
+      microsoftTenantId: 'common',
+      appleClientId: '',
+      redirectUri: window.location.origin === 'null' ? '' : `${window.location.origin}${window.location.pathname}`,
+      apiBaseUrl: ''
+    };
+
+    const LOGO_SVG = `<svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#5F7C66"/><path d="M32 25 L32 72 Q32 76 36 76 L69 76" fill="none" stroke="#FBF8F3" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="33" r="8" fill="#D9B08C"/></svg>`;
+    const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>`;
+    const MICROSOFT_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#F25022" rx="1.2"/><rect x="13" y="1" width="10" height="10" fill="#7FBA00" rx="1.2"/><rect x="1" y="13" width="10" height="10" fill="#00A4EF" rx="1.2"/><rect x="13" y="13" width="10" height="10" fill="#FFB900" rx="1.2"/></svg>`;
+    const APPLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>`;
+
+    const COURSES = ['Full Stack Development','Prompt Engineering','AI & Machine Learning','Data Structures & DSA','Cloud & DevOps','Cyber Security','UI/UX Design','Business Strategy','Python Development','Mobile Development'];
+    const GOALS = [
+      { id: 'AI Architect', jobs: [{ title: 'AI Engineer', skills: ['Prompt Engineering','AI & Machine Learning','Python Development'] }] },
+      { id: 'Full Stack Developer', jobs: [{ title: 'Full Stack Engineer', skills: ['Full Stack Development','Data Structures & DSA','Cloud & DevOps'] }] },
+      { id: 'Cloud & Security Specialist', jobs: [{ title: 'Cloud / SecOps Engineer', skills: ['Cloud & DevOps','Cyber Security','Python Development'] }] },
+      { id: 'Product & Design Lead', jobs: [{ title: 'Product Designer / PM', skills: ['UI/UX Design','Business Strategy'] }] }
+    ];
+    const COMMUNITIES = [
+      {
+        id: 'ai', name: 'AI & ML Builders', category: 'AI & Data', accent: '#4C6652', initials: 'AI',
+        tags: ['ai','prompt','python','machine'],
+        desc: 'Weekly LLM builds, prompt reviews, and practical study notes.',
+        purpose: 'Help learners turn AI concepts into working portfolio projects.',
+        admin: { name: 'Ananya Rao', title: 'Community Lead · AI Systems' },
+        rules: ['Share clear context when asking questions.', 'Give constructive feedback.', 'No spam or uncredited content.'],
+        members: [{ name: 'Ananya Rao', role: 'Admin' }, { name: 'Rohan Mehta', role: 'Moderator' }, { name: 'Priya Nair', role: 'Member' }],
+        posts: [{ author: 'Ananya Rao', role: 'Admin', time: 'Today', text: 'Share the prompt workflow or AI project you are building this week.' }],
+        activities: ['Weekly Prompt Review · Saturdays 6:00 PM', 'Model Evaluation Clinic · Wednesdays 7:30 PM']
+      },
+      {
+        id: 'fs', name: 'Full Stack Studio', category: 'Engineering', accent: '#3B5B6E', initials: 'FS',
+        tags: ['full stack','web','cloud','devops'],
+        desc: 'Ship full-stack apps, review PRs, and discuss clean architecture.',
+        purpose: 'Build reliable frontend and backend projects collaboratively.',
+        admin: { name: 'Vikram Sen', title: 'Lead Architect' },
+        rules: ['Include minimal repro steps for bugs.', 'Keep reviews kind and actionable.', 'Share completed milestones.'],
+        members: [{ name: 'Vikram Sen', role: 'Admin' }, { name: 'Neha Kapoor', role: 'Moderator' }, { name: 'Arjun Das', role: 'Member' }],
+        posts: [{ author: 'Vikram Sen', role: 'Admin', time: 'Today', text: 'API Design thread is open — drop your REST questions.' }],
+        activities: ['PR & Architecture Review · Thursdays 8:00 PM', 'Accessibility Check · Sundays 11:00 AM']
+      },
+      {
+        id: 'dsa', name: 'DSA & Career Prep', category: 'Career & DSA', accent: '#7A5B3E', initials: 'DS',
+        tags: ['dsa','data','python','security'],
+        desc: 'Daily problem solving, mock interviews, and study sprints.',
+        purpose: 'Build strong algorithmic thinking and interview confidence.',
+        admin: { name: 'Siddharth Iyer', title: 'Placement Mentor' },
+        rules: ['Explain your approach before sharing full solutions.', 'Post one learning takeaway daily.', 'Support peers in mock rounds.'],
+        members: [{ name: 'Siddharth Iyer', role: 'Admin' }, { name: 'Meera Kulkarni', role: 'Moderator' }, { name: 'Dev Patel', role: 'Member' }],
+        posts: [{ author: 'Siddharth Iyer', role: 'Admin', time: 'Today', text: 'Focus topic: Sliding Window and Two Pointers.' }],
+        activities: ['Timed Problem Sprint · Daily 7:00 PM', 'Peer Mock Interviews · Sundays 4:00 PM']
+      },
+      {
+        id: 'biz', name: 'Design & Strategy', category: 'Design', accent: '#7C5866', initials: 'UX',
+        tags: ['ui/ux','design','business','strategy'],
+        desc: 'Portfolio critiques, design systems, and product planning.',
+        purpose: 'Elevate clarity, contrast, and product strategy craft.',
+        admin: { name: 'Sana Mirza', title: 'Product Design Lead' },
+        rules: ['Request specific feedback.', 'Credit inspirations and assets.', 'Critique the work, never the creator.'],
+        members: [{ name: 'Sana Mirza', role: 'Admin' }, { name: 'Ritika Bose', role: 'Moderator' }, { name: 'Aditya Roy', role: 'Member' }],
+        posts: [{ author: 'Sana Mirza', role: 'Admin', time: 'Today', text: 'Aim for at least 4.5:1 contrast on body text and labels.' }],
+        activities: ['Live UI Critique · Saturdays 11:00 AM', 'Design Tokens Lab · Thursdays 6:00 PM']
+      }
+    ];
+    const ICONIC_EMOJIS = ['🎯','💻','🤖','🧠','⚛️','☁️','🔐','📊','📱','🎨','🚀','📚','⚙️','🧮','🌐','🔬','💼','📈','🎓','⚡'];
+    const APPROVED_APPS = ['LIFORA Workspace','Calculator','Course Notes / Docs','Code Editor'];
+
+    const STORAGE_KEY = 'lifora_standalone_v2';
+    const OAUTH_KEYS = { state: 'lf_oauth_state', provider: 'lf_oauth_provider', verifier: 'lf_oauth_verifier', nonce: 'lf_oauth_nonce' };
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      view: 'login', // login | register | terms | onboarding | app | admin
+      tab: 'dashboard',
+      adminTab: 'overview',
+      onboardStep: 1,
+      termsAccepted: false,
+      accounts: [],
+      user: null,
+      selectedCourses: [],
+      selectedGoal: '',
+      tasks: [],
+      schedule: [],
+      joinedGroups: [],
+      joinedCommunities: [],
+      communityPosts: {},
+      focusSessions: [],
+      achievements: [],
+      focusShieldActive: false,
+      focusShieldSeconds: 25 * 60,
+      shieldRuntime: null,
+      notifications: [],
+      focusTopics: [],
+      chat: [{ role: 'ai', text: 'Welcome to LIFORA. Speak or type to plan your next step.' }],
+      seenQuestions: [],
+      arcadeSolved: 0,
+      loginCount: 0,
+      newTopicEmoji: '🎯'
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (_) {}
+      return structuredClone(DEFAULT_STATE);
+    })();
+
+    let ui = { error: '', info: '', busy: null, showPw: false, showPw2: false, listening: false, voiceOn: true, recordingAudio: false, recordSecs: 0, voiceNotes: [], topicFormOpen: false, scheduleFormOpen: false, editBlockId: null, currentQ: null, viewGroupId: null, groupNotice: '', shieldToast: '' };
+    let shieldTimer = null;
+    let recObj = null;
+    let mediaRec = null;
+    let recTimer = null;
+
+    function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function applyTheme() { if (state.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme'); }
+    function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); render(); }
+    function setView(v) { ui.error = ''; ui.info = ''; state.view = v; save(); render(); window.scrollTo(0,0); }
+    function setTab(t) { state.tab = t; save(); render(); window.scrollTo(0,0); }
+    function setAdminTab(t) { state.adminTab = t; save(); render(); window.scrollTo(0,0); }
+
+    // ── OAuth Helpers ──
+    function b64url(bytes) { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+    function randTok(n = 24) { const b = new Uint8Array(n); crypto.getRandomValues(b); return b64url(b); }
+    async function pkceChallenge(v) { return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))); }
+    function clearOAuth() { Object.values(OAUTH_KEYS).forEach(k => { try { sessionStorage.removeItem(k); } catch (_) {} }); }
+
+    async function startOAuth(provider) {
+      ui.error = ''; ui.busy = provider; ui.info = `Redirecting to ${provider}...`; render();
+      try {
+        const cfg = window.LIFORA_OAUTH_CONFIG;
+        const clientId = provider === 'google' ? cfg.googleClientId : provider === 'microsoft' ? cfg.microsoftClientId : cfg.appleClientId;
+        if (!clientId) throw new Error(`${provider.charAt(0).toUpperCase()+provider.slice(1)} OAuth Client ID is not configured in window.LIFORA_OAUTH_CONFIG.`);
+        if (!cfg.redirectUri) throw new Error('Serve this HTML over http:// or https:// (not file://) for OAuth redirects.');
+        const st = randTok(24), nonce = randTok(24);
+        sessionStorage.setItem(OAUTH_KEYS.state, st);
+        sessionStorage.setItem(OAUTH_KEYS.provider, provider);
+        sessionStorage.setItem(OAUTH_KEYS.nonce, nonce);
+        const p = new URLSearchParams({ client_id: clientId, redirect_uri: cfg.redirectUri, state: st, nonce });
+        let url = '';
+        if (provider === 'google') {
+          const v = randTok(48); sessionStorage.setItem(OAUTH_KEYS.verifier, v);
+          p.set('response_type','code'); p.set('scope','openid email profile'); p.set('prompt','select_account');
+          p.set('code_challenge', await pkceChallenge(v)); p.set('code_challenge_method','S256');
+          url = `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
+        } else if (provider === 'microsoft') {
+          const v = randTok(48); sessionStorage.setItem(OAUTH_KEYS.verifier, v);
+          p.set('response_type','code'); p.set('response_mode','query'); p.set('scope','openid email profile User.Read'); p.set('prompt','select_account');
+          p.set('code_challenge', await pkceChallenge(v)); p.set('code_challenge_method','S256');
+          url = `https://login.microsoftonline.com/${encodeURIComponent(cfg.microsoftTenantId || 'common')}/oauth2/v2.0/authorize?${p}`;
+        } else {
+          p.set('response_type','code id_token'); p.set('response_mode','fragment'); p.set('scope','name email');
+          url = `https://appleid.apple.com/auth/authorize?${p}`;
+        }
+        window.location.assign(url);
+      } catch (err) {
+        ui.busy = null; ui.info = ''; ui.error = err.message || 'OAuth sign-in failed.'; render();
+      }
+    }
+
+    async function handleOAuthReturn() {
+      const qs = new URLSearchParams(location.search);
+      const hs = new URLSearchParams(location.hash.startsWith('#') ? location.hash.slice(1) : location.hash);
+      if (!qs.has('code') && !qs.has('error') && !hs.has('id_token') && !hs.has('error')) return;
+      const err = qs.get('error') || hs.get('error');
+      const desc = qs.get('error_description') || hs.get('error_description');
+      const st = qs.get('state') || hs.get('state');
+      const expected = sessionStorage.getItem(OAUTH_KEYS.state);
+      const provider = sessionStorage.getItem(OAUTH_KEYS.provider);
+      history.replaceState({}, '', `${location.origin}${location.pathname}`);
+      if (err) { clearOAuth(); ui.error = desc || `Authentication failed (${err}).`; state.view = 'login'; save(); render(); return; }
+      if (!st || st !== expected || !provider) { clearOAuth(); ui.error = 'Invalid OAuth state. Please try again.'; state.view = 'login'; save(); render(); return; }
+      const cfg = window.LIFORA_OAUTH_CONFIG;
+      const code = qs.get('code') || hs.get('code');
+      const verifier = sessionStorage.getItem(OAUTH_KEYS.verifier);
+      try {
+        if (cfg.apiBaseUrl && code) {
+          const res = await fetch(`${cfg.apiBaseUrl.replace(/\/+$/,'')}/api/auth/oauth/${provider}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, redirectUri: cfg.redirectUri, codeVerifier: verifier || undefined })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.error?.message || data?.message || 'OAuth server exchange failed.');
+          const u = data?.data?.user || data?.user || {};
+          state.user = { email: u.email || '', name: u.name || u.email || 'Member', provider };
+          state.loginCount = (state.loginCount || 0) + 1;
+          clearOAuth(); state.view = state.selectedCourses.length ? 'app' : 'terms'; save(); render();
+        } else {
+          throw new Error(`Received ${provider} response. Configure window.LIFORA_OAUTH_CONFIG.apiBaseUrl to exchange the authorization code securely.`);
+        }
+      } catch (e) {
+        clearOAuth(); ui.error = e.message || 'OAuth callback failed.'; state.view = 'login'; save(); render();
+      }
+    }
+
+    // ── Secure Salted Password Hashing & Auth Handlers ──
+    function makeSalt() {
+      const b = new Uint8Array(16);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+      else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+      return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    }
+    async function hashPassword(pw, salt) {
+      const s = salt || makeSalt();
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${s}:${pw}`));
+        const hex = Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
+        return `sha256$${s}$${hex}`;
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      const str = `${s}:${pw}`;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+      }
+      return `sh1$${s}$${(4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16)}`;
+    }
+    async function verifyAccountPassword(acc, pw) {
+      if (!acc || !pw) return false;
+      if (acc.passwordHash) {
+        const parts = acc.passwordHash.split('$');
+        const computed = await hashPassword(pw, parts[1]);
+        return computed === acc.passwordHash;
+      }
+      return acc.password === pw;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      ui.error = ''; ui.info = '';
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pw = document.getElementById('loginPw').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ui.error = 'Enter a valid email address.'; render(); return; }
+      if (!pw) { ui.error = 'Enter your password.'; render(); return; }
+      const acc = state.accounts.find(a => a.email === email);
+      if (!acc) { ui.error = 'No account found with that email. Please create an account first.'; render(); return; }
+      const ok = await verifyAccountPassword(acc, pw);
+      if (!ok) { ui.error = 'Incorrect password. Try again or click Forgot Password?.'; render(); return; }
+      if (!acc.passwordHash) {
+        acc.passwordHash = await hashPassword(pw);
+        delete acc.password;
+      }
+      state.user = { email: acc.email, name: acc.name };
+      state.loginCount = (state.loginCount || 0) + 1;
+      state.view = state.selectedCourses.length ? 'app' : 'terms';
+      save(); render();
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      ui.error = ''; ui.info = '';
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pw = document.getElementById('regPw').value;
+      const pw2 = document.getElementById('regPw2').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ui.error = 'Enter a valid email address.'; render(); return; }
+      if (pw.length < 6) { ui.error = 'Password must be at least 6 characters.'; render(); return; }
+      if (pw !== pw2) { ui.error = 'Passwords do not match.'; render(); return; }
+      if (state.accounts.some(a => a.email === email)) {
+        ui.prefillEmail = email;
+        ui.info = 'An account with this email already exists. Please log in below.';
+        ui.error = '';
+        state.view = 'login';
+        save(); render();
+        return;
+      }
+      const name = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const passwordHash = await hashPassword(pw);
+      state.accounts.push({ email, passwordHash, name, createdAt: new Date().toISOString() });
+      state.user = { email, name };
+      state.termsAccepted = false;
+      state.onboardStep = 1;
+      state.loginCount = (state.loginCount || 0) + 1;
+      state.view = 'terms';
+      save(); render();
+    }
+
+    function handleForgotPassword(e) {
+      e.preventDefault();
+      ui.error = ''; ui.info = '';
+      const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ui.error = 'Enter a valid email address.'; render(); return; }
+      const acc = state.accounts.find(a => a.email === email);
+      if (!acc) { ui.error = 'No registered account found for this email address.'; render(); return; }
+      if (!Array.isArray(state.passwordResets)) state.passwordResets = [];
+      const token = 'rst_' + makeSalt().slice(0, 16);
+      state.passwordResets = state.passwordResets.filter(r => r.email !== email);
+      state.passwordResets.push({ email, token, expiresAt: Date.now() + 15 * 60000 });
+      ui.resetToken = token;
+      ui.resetEmail = email;
+      ui.info = `Reset link generated for ${email}. Create your new password below.`;
+      state.view = 'reset';
+      save(); render();
+    }
+
+    async function handleResetPassword(e) {
+      e.preventDefault();
+      ui.error = ''; ui.info = '';
+      const pw = document.getElementById('resetPw').value;
+      const pw2 = document.getElementById('resetPw2').value;
+      if (pw.length < 6) { ui.error = 'New password must be at least 6 characters.'; render(); return; }
+      if (pw !== pw2) { ui.error = 'New passwords do not match.'; render(); return; }
+      const rec = (state.passwordResets || []).find(r => r.token === ui.resetToken);
+      if (!rec || Date.now() > rec.expiresAt) { ui.error = 'Reset link expired. Please request a new one.'; state.view = 'forgot'; render(); return; }
+      const acc = state.accounts.find(a => a.email === rec.email);
+      if (!acc) { ui.error = 'Account could not be found.'; render(); return; }
+      acc.passwordHash = await hashPassword(pw);
+      delete acc.password;
+      state.passwordResets = state.passwordResets.filter(r => r.token !== ui.resetToken);
+      ui.prefillEmail = rec.email;
+      ui.resetToken = null;
+      ui.info = 'Password updated successfully. Log in with your new password.';
+      state.view = 'login';
+      save(); render();
+    }
+
+    function logout() { state.user = null; setView('login'); }
+
+    // ── Onboarding ──
+    function toggleCourse(c) {
+      const i = state.selectedCourses.indexOf(c);
+      if (i >= 0) state.selectedCourses.splice(i, 1);
+      else if (state.selectedCourses.length < 5) state.selectedCourses.push(c);
+      save(); render();
+    }
+    function selectGoal(g) { state.selectedGoal = g; save(); render(); }
+    function finishOnboarding() {
+      const activeSet = new Set(state.selectedCourses);
+      const kept = state.tasks.filter(t => !t.isRoadmap || activeSet.has(t.subject));
+      const existing = new Set(kept.map(t => `${(t.subject||'').toLowerCase()}::${t.title.toLowerCase()}`));
+      const addDays = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0,10); };
+      state.selectedCourses.forEach(c => {
+        [
+          { level: 'Beginner', title: `${c}: Core Foundations`, cadence: 'Daily', time: '09:30 AM', days: 0, order: 1 },
+          { level: 'Intermediate', title: `${c}: Guided Practice`, cadence: 'Weekly', time: '06:00 PM', days: 3, order: 2 },
+          { level: 'Advanced', title: `${c}: Capstone Project`, cadence: 'Weekly', time: '07:00 PM', days: 7, order: 3 }
+        ].forEach((step, idx) => {
+          const key = `${c.toLowerCase()}::${step.title.toLowerCase()}`;
+          if (!existing.has(key)) {
+            kept.push({
+              id: 't' + Date.now() + idx + Math.random().toString(36).slice(2,5),
+              title: step.title, subject: c, level: step.level, order: step.order,
+              cadence: step.cadence, time: step.time, dueDate: addDays(step.days),
+              done: false, isRoadmap: true
+            });
+          }
+        });
+      });
+      state.tasks = kept;
+      state.view = 'app'; state.tab = 'dashboard';
+      save(); render();
+    }
+    function toggleTaskDone(id) {
+      const t = state.tasks.find(i => i.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      if (t.done && t.subject) {
+        const next = state.tasks.filter(x => x.subject === t.subject && !x.done && x.cadence === 'Weekly').sort((a,b) => (a.order||99)-(b.order||99))[0];
+        if (next) { next.cadence = 'Daily'; next.dueDate = new Date().toISOString().slice(0,10); }
+      }
+      save(); render();
+    }
+
+    // ── Smart Focus Shield Scheduler (local timezone, persistent across refresh/tabs) ──
+    function localDateStr(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function defaultStartStr() {
+      const d = new Date(Date.now() + 5 * 60000);
+      return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+    function addMinsTime(t, mins) {
+      const [h, m] = String(t||'19:00').split(':').map(Number);
+      const tot = ((h||0)*60 + (m||0) + mins) % 1440;
+      return `${String(Math.floor(tot/60)).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`;
+    }
+    function formatTimer(s) {
+      const sec = Math.max(0, Math.floor(s));
+      const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), r = sec%60;
+      return h > 0 ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    }
+    function addInAppNotif(text) {
+      state.notifications.unshift({ id: 'n'+Date.now(), text, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
+      ui.shieldToast = text;
+      setTimeout(() => { ui.shieldToast = ''; render(); }, 5000);
+    }
+    function openShieldScheduler(editId = null) {
+      ui.editBlockId = editId;
+      ui.scheduleFormOpen = true;
+      ui.error = '';
+      render();
+    }
+    function saveStudyBlockForm(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('sbDate').value;
+      const startVal = document.getElementById('sbStart').value;
+      const endVal = document.getElementById('sbEnd').value;
+      const subj = document.getElementById('sbSubj').value.trim();
+      const title = document.getElementById('sbTitle').value.trim();
+      const type = document.getElementById('sbType').value;
+      const groupName = document.getElementById('sbGroup').value.trim() || (subj + ' Study Group');
+      const startMs = new Date(`${dateVal}T${startVal}:00`).getTime();
+      const endMs = new Date(`${dateVal}T${endVal}:00`).getTime();
+      if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
+        ui.error = 'End time must be after start time.'; render(); return;
+      }
+      const today = localDateStr();
+      const tom = localDateStr(new Date(Date.now() + 86400000));
+      const dayLabel = dateVal === today ? 'Today' : dateVal === tom ? 'Tomorrow' : dateVal;
+      const slotStr = `${startVal} - ${endVal}`;
+      const mins = Math.round((endMs - startMs) / 60000);
+      if (ui.editBlockId) {
+        const b = state.schedule.find(x => x.id === ui.editBlockId);
+        if (b) Object.assign(b, { date: dateVal, startTime: startVal, endTime: endVal, durationMinutes: mins, startMs, endMs, day: dayLabel, slot: slotStr, subject: subj, title, type, groupName, activatedAt: null, completedAt: null });
+        ui.groupNotice = `Rescheduled "${title}" for ${dayLabel} (${slotStr}).`;
+      } else {
+        const id = 's' + Date.now();
+        state.schedule.unshift({ id, date: dateVal, startTime: startVal, endTime: endVal, durationMinutes: mins, startMs, endMs, day: dayLabel, slot: slotStr, subject: subj, title, type, groupName, activatedAt: null, completedAt: null });
+        if (type === 'group') state.joinedGroups.push(id);
+        ui.groupNotice = `Saved "${title}" for ${dayLabel} (${slotStr}). Focus Shield will activate automatically at start time.`;
+      }
+      ui.scheduleFormOpen = false; ui.editBlockId = null; ui.error = '';
+      save(); render();
+    }
+    function pauseResumeShield() {
+      const rt = state.shieldRuntime;
+      if (!rt) return;
+      if (!rt.paused) {
+        rt.paused = true;
+        rt.pausedRemaining = Math.max(0, Math.ceil((rt.endMs - Date.now()) / 1000));
+      } else {
+        rt.paused = false;
+        rt.endMs = Date.now() + (rt.pausedRemaining || 60) * 1000;
+      }
+      save(); render();
+    }
+    function endShieldSession(reason = 'ended') {
+      const rt = state.shieldRuntime;
+      if (!rt) return;
+      const b = state.schedule.find(x => x.id === rt.slotId);
+      if (b) b.completedAt = new Date().toISOString();
+      const mins = Math.max(1, Math.round((rt.totalSeconds - (rt.paused ? rt.pausedRemaining : Math.max(0, Math.ceil((rt.endMs - Date.now())/1000)))) / 60)) || Math.round(rt.totalSeconds/60);
+      state.focusSessions.push({ id: 'fs'+Date.now(), subject: rt.subject, mins, date: localDateStr() });
+      state.shieldRuntime = null;
+      state.focusShieldActive = false;
+      addInAppNotif(reason === 'completed' ? `Focus Shield completed "${rt.subject}: ${rt.task}". Access restored.` : `Focus Shield ended for "${rt.subject}: ${rt.task}". Access restored.`);
+      save(); render();
+    }
+    function restartShieldSession() {
+      const rt = state.shieldRuntime;
+      if (!rt) return;
+      const total = Math.max(60, Number(rt.totalSeconds || 60));
+      rt.completed = false;
+      rt.paused = false;
+      rt.pausedRemaining = total;
+      rt.endMs = Date.now() + total * 1000;
+      addInAppNotif(`Restarted Focus Shield session for "${rt.subject}: ${rt.task}".`);
+      save(); render();
+    }
+    function tickFocusShield() {
+      const now = Date.now();
+      if (state.shieldRuntime) {
+        const rt = state.shieldRuntime;
+        if (rt.completed) return;
+        const rem = rt.paused ? rt.pausedRemaining : Math.max(0, Math.ceil((rt.endMs - now) / 1000));
+        const el = document.getElementById('shieldOverlayTime');
+        if (el) el.textContent = formatTimer(rem);
+        if (!rt.paused && rem <= 0) {
+          rt.completed = true;
+          rt.paused = true;
+          rt.pausedRemaining = 0;
+          addInAppNotif(`Time is up for "${rt.subject}: ${rt.task}". Choose Restart Session or End Session.`);
+          save(); render();
+        }
+        return;
+      }
+      const nextEl = document.getElementById('nextShieldCountdown');
+      const upcoming = state.schedule.filter(s => s.startMs && s.startMs > now && !s.completedAt).sort((a,b) => a.startMs - b.startMs)[0];
+      if (nextEl && upcoming) {
+        nextEl.textContent = `Starts in ${formatTimer((upcoming.startMs - now) / 1000)}`;
+      }
+      const due = state.schedule.find(s => !s.activatedAt && !s.completedAt && s.startMs && s.endMs && now >= s.startMs && now < s.endMs);
+      if (due && state.user) {
+        due.activatedAt = new Date().toISOString();
+        const totalSeconds = Math.max(60, Math.round((due.endMs - now) / 1000));
+        state.shieldRuntime = { slotId: due.id, subject: due.subject, task: due.title, endMs: due.endMs, totalSeconds, paused: false, pausedRemaining: totalSeconds };
+        state.focusShieldActive = true;
+        addInAppNotif(`Focus Shield activated for "${due.subject}: ${due.title}".`);
+        save(); render();
+      }
+    }
+    setInterval(tickFocusShield, 1000);
+
+    // ── Arcade (non-repeating questions) ──
+    function nextQuestion() {
+      for (let i = 0; i < 40; i++) {
+        const a = Math.floor(Math.random() * 25) + 4;
+        const b = Math.floor(Math.random() * 18) + 3;
+        const ops = ['+', '-', '×'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        const prompt = `${a} ${op} ${b} = ?`;
+        const ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
+        if (!state.seenQuestions.includes(prompt)) {
+          state.seenQuestions.push(prompt);
+          ui.currentQ = { prompt, ans };
+          return ui.currentQ;
+        }
+      }
+      ui.currentQ = { prompt: `${Date.now()%50} + ${Date.now()%13} = ?`, ans: (Date.now()%50)+(Date.now()%13) };
+      return ui.currentQ;
+    }
+    function submitArcade(e) {
+      e.preventDefault();
+      const val = Number(document.getElementById('arcadeAns').value);
+      if (val === ui.currentQ.ans) {
+        state.arcadeSolved = (state.arcadeSolved || 0) + 1;
+        ui.info = `Correct! Next unique question ready.`; ui.error = '';
+        nextQuestion(); save(); render();
+      } else {
+        ui.error = 'Not quite — try again.'; render();
+      }
+    }
+
+    // ── Voice Assistant & Voice Recorder ──
+    function speak(text) {
+      if (!ui.voiceOn || !('speechSynthesis' in window)) return;
+      try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch (_) {}
+    }
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { ui.error = 'Live speech-to-text is unavailable in this browser. Use the Voice Recorder below.'; render(); return; }
+      if (ui.listening && recObj) { try { recObj.stop(); } catch (_) {} ui.listening = false; render(); return; }
+      recObj = new SR(); recObj.lang = 'en-US'; ui.listening = true; ui.error = ''; render();
+      recObj.onresult = (ev) => {
+        const msg = ev.results?.[0]?.[0]?.transcript || '';
+        ui.listening = false;
+        if (msg) sendChatMsg(msg, true);
+      };
+      recObj.onerror = () => { ui.listening = false; ui.error = 'Could not recognize speech. Check mic permissions or use the Voice Recorder.'; render(); };
+      recObj.onend = () => { ui.listening = false; render(); };
+      recObj.start();
+    }
+    let recStartMs = 0;
+    async function toggleVoiceRecorder() {
+      ui.error = '';
+      if (ui.recordingAudio) {
+        if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop();
+        clearInterval(recTimer); ui.recordingAudio = false; render();
+        return;
+      }
+      try {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          ui.error = 'Microphone recording is not supported in this browser.'; render(); return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        const chosen = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+        mediaRec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+        const chunks = [];
+        recStartMs = Date.now();
+        mediaRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        mediaRec.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const elapsed = Math.max(1, Math.round((Date.now() - recStartMs) / 1000));
+          const finalType = mediaRec.mimeType || chosen || 'audio/webm';
+          const blob = new Blob(chunks, { type: finalType });
+          if (blob.size === 0) { ui.error = 'No audio captured. Check microphone and try again.'; render(); return; }
+          const ext = finalType.includes('mp4') ? 'm4a' : finalType.includes('ogg') ? 'ogg' : 'webm';
+          const url = URL.createObjectURL(blob);
+          ui.voiceNotes.unshift({ id: Date.now(), url, ext, secs: elapsed, rate: 1 });
+          render();
+        };
+        ui.recordSecs = 0; ui.recordingAudio = true; render();
+        mediaRec.start(200);
+        clearInterval(recTimer);
+        recTimer = setInterval(() => {
+          ui.recordSecs = Math.max(0, Math.round((Date.now() - recStartMs) / 1000));
+          const el = document.getElementById('recBtn');
+          if (el) el.textContent = `⏹ Stop (${ui.recordSecs}s)`;
+        }, 500);
+      } catch (_) {
+        ui.recordingAudio = false; ui.error = 'Microphone permission is required for the Voice Recorder.'; render();
+      }
+    }
+    function toggleNotePlay(id) {
+      const a = document.getElementById('vnAudio-' + id);
+      if (!a) return;
+      const n = ui.voiceNotes.find(x => x.id === id);
+      if (a.paused) {
+        a.playbackRate = n ? n.rate : 1;
+        a.play().catch(() => { ui.error = 'Could not play recording. Try downloading it.'; render(); });
+      } else {
+        a.pause();
+      }
+    }
+    function setNoteSpeed(id, spd) {
+      const n = ui.voiceNotes.find(x => x.id === id);
+      if (n) n.rate = spd;
+      const a = document.getElementById('vnAudio-' + id);
+      if (a) a.playbackRate = spd;
+      render();
+    }
+    function deleteVoiceNote(id) {
+      if (!confirm('Delete this voice recording?')) return;
+      const n = ui.voiceNotes.find(x => x.id === id);
+      if (n && n.url) { try { URL.revokeObjectURL(n.url); } catch (_) {} }
+      ui.voiceNotes = ui.voiceNotes.filter(x => x.id !== id);
+      render();
+    }
+    function renderCommandCenterModal() {
+      if (!ui.cmdOpen) return '';
+      const q = (ui.cmdQuery || '').trim().toLowerCase();
+      const items = [
+        ['Create Task', 'tasks', '✓'],
+        ['Ask AI', 'coach', '✦'],
+        ['Open Planner', 'schedule', '◷'],
+        ['View Goals', 'tasks', '◎'],
+        ['Start Learning', 'tasks', '◫'],
+        ['Check Analytics', 'dashboard', '▤'],
+        ['My Habits', 'profile', '◈']
+      ].filter(([l]) => !q || l.toLowerCase().includes(q));
+      return `
+        <div style="position:fixed;inset:0;z-index:10001;background:rgba(15,23,42,0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;overflow-y:auto;" onclick="if(event.target===this){ui.cmdOpen=false;render();}">
+          <div class="card" style="width:100%;max-width:460px;max-height:80vh;display:flex;flex-direction:column;gap:0.7rem;box-shadow:var(--shadow-lg);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><h3 style="margin:0;">LIFORA Command Center</h3><span style="font-size:0.78rem;color:var(--muted);">Ctrl + K to open</span></div>
+              <button type="button" class="btn-ghost" onclick="ui.cmdOpen=false;render();">✕</button>
+            </div>
+            <input class="input" type="search" value="${esc(ui.cmdQuery||'')}" oninput="ui.cmdQuery=this.value;render();" placeholder="Search commands..." />
+            <div style="display:grid;gap:0.45rem;overflow-y:auto;max-height:50vh;scroll-behavior:smooth;padding-right:0.2rem;">
+              ${items.map(([l,tab,ic])=>`<button type="button" class="item-row" style="width:100%;text-align:left;cursor:pointer;color:var(--text);font-weight:600;" onclick="ui.cmdOpen=false;setTab('${tab}');"><span>${ic} ${l}</span><span style="color:var(--sage-600);">→</span></button>`).join('') || `<div style="text-align:center;color:var(--muted);padding:0.8rem;">No matching commands.</div>`}
+            </div>
+          </div>
+        </div>`;
+    }
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.user) {
+        e.preventDefault(); ui.cmdOpen = !ui.cmdOpen; render();
+      } else if (e.key === 'Escape' && ui.cmdOpen) {
+        ui.cmdOpen = false; render();
+      }
+    });
+    function sendChatMsg(msg, doSpeak = false) {
+      const clean = (msg || '').trim();
+      if (!clean) return;
+      state.chat.push({ role: 'user', text: clean });
+      const topCourse = state.selectedCourses[0] || 'your top priority';
+      const reply = /stress|tired|overwhelm/i.test(clean)
+        ? 'Pause for three slow breaths, then take one 10-minute step.'
+        : `Focus on ${topCourse} for 20 calm minutes now to stay aligned with your goal${state.selectedGoal ? ': ' + state.selectedGoal : ''}.`;
+      state.chat.push({ role: 'ai', text: reply });
+      save(); render();
+      if (doSpeak || ui.voiceOn) speak(reply);
+    }
+
+    // ── Render Views ──
+    function renderLogin() {
+      return `
+        <div class="auth-wrap"><div class="auth-shell">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <button class="brand" onclick="setView('login')">${LOGO_SVG}<span class="brand-text">LIFORA</span></button>
+            <button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️':'🌙'}</button>
+          </div>
+          <div class="card auth-box">
+            <div style="text-align:center;margin-bottom:1.3rem;">
+              <div style="display:inline-flex;margin-bottom:0.65rem;">${LOGO_SVG.replace('width="34" height="34"','width="44" height="44"')}</div>
+              <h1 style="font-size:1.8rem;">Sign in to continue</h1>
+            </div>
+            <form onsubmit="handleLogin(event)" style="display:grid;gap:0.8rem;">
+              <div><label style="font-size:0.82rem;font-weight:700;color:var(--text);">Email Address</label><input class="input" id="loginEmail" type="email" value="${esc(ui.prefillEmail||'')}" required placeholder="you@example.com" /></div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+                  <label style="font-size:0.82rem;font-weight:700;color:var(--text);">Password</label>
+                  <button type="button" style="background:none;border:none;color:var(--sage-600);font-size:0.8rem;font-weight:700;padding:0;" onclick="ui.error='';ui.info='';setView('forgot')">Forgot Password?</button>
+                </div>
+                <div class="pw-wrap"><input class="input" id="loginPw" type="${ui.showPw?'text':'password'}" required placeholder="Enter password" />
+                <button type="button" class="pw-toggle" onclick="ui.showPw=!ui.showPw;render();">${ui.showPw?'Hide':'Show'}</button></div>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Login</button>
+            </form>
+            <div style="display:flex;align-items:center;gap:0.7rem;margin:1.1rem 0;color:var(--muted);font-size:0.78rem;"><div style="flex:1;height:1px;background:var(--border);"></div>or<div style="flex:1;height:1px;background:var(--border);"></div></div>
+            <div style="display:grid;gap:0.65rem;">
+              <button type="button" class="oauth-btn" ${ui.busy?'disabled':''} onclick="startOAuth('google')">${GOOGLE_SVG}<span>Continue with Google</span></button>
+              <button type="button" class="oauth-btn" ${ui.busy?'disabled':''} onclick="startOAuth('microsoft')">${MICROSOFT_SVG}<span>Continue with Microsoft</span></button>
+              <button type="button" class="oauth-btn" ${ui.busy?'disabled':''} onclick="startOAuth('apple')">${APPLE_SVG}<span>Continue with Apple</span></button>
+            </div>
+            ${ui.info && !ui.error ? `<div class="alert info">${esc(ui.info)}</div>` : ''}
+            ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:1rem;" onclick="setView('register')">Create Account</button>
+          </div>
+        </div></div>`;
+    }
+
+    function renderRegister() {
+      return `
+        <div class="auth-wrap"><div class="auth-shell">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <button class="brand" onclick="setView('login')">${LOGO_SVG}<span class="brand-text">LIFORA</span></button>
+            <button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️':'🌙'}</button>
+          </div>
+          <div class="card auth-box">
+            <h1 style="font-size:1.8rem;text-align:center;margin-bottom:1.25rem;">Create Account</h1>
+            <form onsubmit="handleRegister(event)" style="display:grid;gap:0.85rem;">
+              <div><label style="font-size:0.82rem;font-weight:600;">Email</label><input class="input" id="regEmail" type="email" required placeholder="you@example.com" /></div>
+              <div><label style="font-size:0.82rem;font-weight:600;">Create Password</label>
+                <div class="pw-wrap"><input class="input" id="regPw" type="${ui.showPw?'text':'password'}" required minlength="6" placeholder="Min. 6 characters" />
+                <button type="button" class="pw-toggle" onclick="ui.showPw=!ui.showPw;render();">${ui.showPw?'Hide':'Show'}</button></div>
+              </div>
+              <div><label style="font-size:0.82rem;font-weight:600;">Confirm Password</label>
+                <div class="pw-wrap"><input class="input" id="regPw2" type="${ui.showPw2?'text':'password'}" required minlength="6" placeholder="Repeat password" />
+                <button type="button" class="pw-toggle" onclick="ui.showPw2=!ui.showPw2;render();">${ui.showPw2?'Hide':'Show'}</button></div>
+              </div>
+              ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+              <button type="submit" class="btn-primary" style="width:100%;">Create Account</button>
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="setView('login')">← Back to Login</button>
+            </form>
+          </div>
+        </div></div>`;
+    }
+
+    function renderTerms() {
+      return `
+        <div class="auth-wrap"><div style="width:100%;max-width:620px;" class="card">
+          <span class="eyebrow">Terms &amp; Conditions</span>
+          <h2 style="font-size:1.75rem;margin-bottom:0.6rem;">Trustworthy by design</h2>
+          <p style="color:var(--muted);line-height:1.6;">LIFORA uses only essential data to personalize your workspace, keeps your activity private, and lets you control permissions anytime.</p>
+          <label style="display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;border-radius:12px;background:var(--surface-sage);border:1px solid var(--sage-200);margin:1.25rem 0;cursor:pointer;font-weight:600;">
+            <input type="checkbox" ${state.termsAccepted?'checked':''} onchange="state.termsAccepted=this.checked;save();render();" style="width:18px;height:18px;" />
+            <span>I accept the LIFORA Terms &amp; Conditions</span>
+          </label>
+          <div style="display:flex;justify-content:space-between;gap:0.75rem;">
+            <button class="btn-secondary" onclick="setView('register')">← Back</button>
+            <button class="btn-primary" ${state.termsAccepted?'':'disabled'} onclick="state.onboardStep=1;setView('onboarding');">Continue</button>
+          </div>
+        </div></div>`;
+    }
+
+    function renderOnboarding() {
+      const s = state.onboardStep;
+      return `
+        <div class="auth-wrap"><div style="width:100%;max-width:740px;" class="card">
+          <span class="eyebrow">Onboarding · Step ${s} of 3</span>
+          ${s === 1 ? `
+            <h2 style="font-size:1.65rem;margin-bottom:0.4rem;">Select up to 5 courses</h2>
+            <p style="color:var(--muted);margin:0 0 1rem;">Selected: ${state.selectedCourses.length}/5</p>
+            <div class="tag-grid">${COURSES.map(c => `<button type="button" class="tag-card ${state.selectedCourses.includes(c)?'active':''}" onclick="toggleCourse('${esc(c)}')">${esc(c)}</button>`).join('')}</div>
+            <div style="display:flex;justify-content:space-between;margin-top:1.4rem;">
+              <button class="btn-secondary" onclick="setView('terms')">← Back</button>
+              <button class="btn-primary" ${state.selectedCourses.length?'':'disabled'} onclick="state.onboardStep=2;save();render();">Next: Goals &amp; Jobs →</button>
+            </div>
+          ` : s === 2 ? `
+            <h2 style="font-size:1.65rem;margin-bottom:0.4rem;">Select your target Goal &amp; Job</h2>
+            <div class="tag-grid" style="margin-top:1rem;">${GOALS.map(g => `<button type="button" class="tag-card ${state.selectedGoal===g.id?'active':''}" onclick="selectGoal('${esc(g.id)}')">${esc(g.id)}</button>`).join('')}</div>
+            <div style="display:flex;justify-content:space-between;margin-top:1.4rem;">
+              <button class="btn-secondary" onclick="state.onboardStep=1;save();render();">← Back</button>
+              <button class="btn-primary" ${state.selectedGoal?'':'disabled'} onclick="state.onboardStep=3;save();render();">Next: Your Skills →</button>
+            </div>
+          ` : `
+            <h2 style="font-size:1.65rem;margin-bottom:0.4rem;">Recommended Skills (Selected Only)</h2>
+            <p style="color:var(--muted);margin:0 0 1rem;">Goal: <strong>${esc(state.selectedGoal)}</strong></p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;">
+              ${state.selectedCourses.map(c => `<span class="pill" style="padding:0.4rem 0.85rem;font-size:0.84rem;">${esc(c)}</span>`).join('')}
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <button class="btn-secondary" onclick="state.onboardStep=2;save();render();">← Back</button>
+              <button class="btn-primary" onclick="finishOnboarding()">Finish &amp; Generate Study Plan →</button>
+            </div>
+          `}
+        </div></div>`;
+    }
+
+    function renderAppTab() {
+      const done = state.tasks.filter(t => t.done).length;
+      const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+      const hours = Math.round((state.focusSessions.reduce((a,b) => a + (b.mins||0), 0) / 60) * 10) / 10;
+
+      if (state.tab === 'dashboard') {
+        return `
+          <span class="eyebrow">Dashboard</span>
+          <h2 style="font-size:1.8rem;margin-bottom:1rem;">Welcome, ${esc(state.user?.name || 'Member')}</h2>
+          <div class="grid-4" style="margin-bottom:1.25rem;">
+            <div class="card"><span class="eyebrow">Completed Tasks</span><div class="kpi-val">${done}</div><span style="font-size:0.8rem;color:var(--muted);">of ${state.tasks.length}</span></div>
+            <div class="card"><span class="eyebrow">Actual Progress</span><div class="kpi-val">${pct}%</div><span style="font-size:0.8rem;color:var(--muted);">From real tasks</span></div>
+            <div class="card"><span class="eyebrow">Study Hours</span><div class="kpi-val">${hours}h</div><span style="font-size:0.8rem;color:var(--muted);">${state.focusSessions.length} sessions</span></div>
+            <div class="card"><span class="eyebrow">Courses</span><div class="kpi-val">${state.selectedCourses.length}</div><span style="font-size:0.8rem;color:var(--muted);">Selected</span></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:0.8rem;">Personalized Study Plan Tasks</h3>
+            ${state.tasks.length === 0 ? `<p style="color:var(--muted);margin:0;">No tasks yet. Complete onboarding or add a task.</p>` : state.tasks.slice(0,5).map(t => `
+              <div class="item-row" style="margin-bottom:0.5rem;">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                  <button class="check-circle ${t.done?'done':''}" onclick="const x=state.tasks.find(i=>i.id==='${t.id}');if(x){x.done=!x.done;save();render();}">${t.done?'✓':''}</button>
+                  <span style="font-weight:600;${t.done?'text-decoration:line-through;opacity:0.6;':''}">${esc(t.title)}</span>
+                </div>
+                <span class="pill">${esc(t.subject || 'General')}</span>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (state.tab === 'tasks') {
+        const roadmapCards = state.selectedCourses.map(c => {
+          const list = state.tasks.filter(t => t.subject === c).sort((a,b) => (a.order||99)-(b.order||99));
+          const cDone = list.filter(t => t.done).length;
+          const cPct = list.length ? Math.round((cDone / list.length) * 100) : 0;
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><strong>${esc(c)}</strong><span class="pill">${cPct}% (${cDone}/${list.length})</span></div>
+            <div style="display:grid;gap:0.35rem;">${list.map(t => `<div style="font-size:0.82rem;color:${t.done?'var(--muted)':'var(--text)'};text-decoration:${t.done?'line-through':'none'};">${t.done?'✓ ':''}[${esc(t.level||'Step')}] ${esc(t.title)} · <span style="color:var(--muted);">${esc(t.cadence||'Daily')} (${esc(t.dueDate||'Today')})</span></div>`).join('')}</div>
+          </div>`;
+        }).join('');
+        return `
+          <span class="eyebrow">Tasks &amp; Planning Roadmap</span>
+          <h2 style="font-size:1.8rem;margin-bottom:1rem;">Personalized Learning Roadmap</h2>
+          ${state.selectedCourses.length ? `<div class="grid-2" style="margin-bottom:1.1rem;">${roadmapCards}</div>` : `<div class="card" style="margin-bottom:1rem;color:var(--muted);">No courses selected yet.</div>`}
+          <form class="card" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;" onsubmit="event.preventDefault();const ti=document.getElementById('newTaskTitle').value.trim();if(!ti)return;state.tasks.unshift({id:'t'+Date.now(),title:ti,subject:state.selectedCourses[0]||'Focus',cadence:'Daily',dueDate:new Date().toISOString().slice(0,10),done:false});save();render();">
+            <input class="input" id="newTaskTitle" placeholder="Add a custom task..." style="flex:1;min-width:200px;" required />
+            <button type="submit" class="btn-primary">Add Task</button>
+          </form>
+          <div style="display:grid;gap:0.55rem;">
+            ${state.tasks.map(t => `
+              <div class="item-row">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                  <button class="check-circle ${t.done?'done':''}" onclick="toggleTaskDone('${t.id}')">${t.done?'✓':''}</button>
+                  <div><div style="font-weight:600;${t.done?'text-decoration:line-through;opacity:0.6;':''}">${esc(t.title)}</div><div style="font-size:0.78rem;color:var(--muted);">${esc(t.subject||'')} · ${esc(t.cadence||'Daily')} · Due ${esc(t.dueDate||'Today')}</div></div>
+                </div>
+                <button class="btn-ghost" onclick="state.tasks=state.tasks.filter(i=>i.id!=='${t.id}');save();render();">Delete</button>
+              </div>`).join('') || `<div class="card" style="color:var(--muted);">No tasks yet.</div>`}
+          </div>`;
+      }
+
+      if (state.tab === 'schedule') {
+        const defSubj = state.selectedCourses[0] || 'Focus Study';
+        const defTitle = state.tasks.find(t => !t.done)?.title || `${defSubj} Study Session`;
+        const editBlock = ui.editBlockId ? state.schedule.find(b => b.id === ui.editBlockId) : null;
+        const formDate = editBlock?.date || localDateStr();
+        const formStart = editBlock?.startTime || defaultStartStr();
+        const formDur = editBlock?.durationMinutes || 25;
+        const formEnd = editBlock?.endTime || addMinsTime(formStart, formDur);
+        const upcoming = state.schedule.filter(s => s.startMs && s.startMs > Date.now() && !s.completedAt).sort((a,b) => a.startMs - b.startMs)[0];
+        const joinedGroupBlocks = state.schedule.filter(b => b.type === 'group' && state.joinedGroups.includes(b.id));
+        const viewingBlock = ui.viewGroupId ? state.schedule.find(b => b.id === ui.viewGroupId) : null;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;margin-bottom:1rem;">
+            <div><span class="eyebrow">Calendar &amp; Schedule</span><h2 style="font-size:1.8rem;">Study Blocks &amp; Focus Shield</h2></div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="openShieldScheduler()">🛡️ Activate Focus Shield</button>
+              <button class="btn-secondary" onclick="openShieldScheduler()">+ Add Study Block</button>
+            </div>
+          </div>
+          ${ui.groupNotice ? `<div class="alert info" style="margin-bottom:1rem;">✓ ${esc(ui.groupNotice)}</div>` : ''}
+          ${upcoming ? `
+            <div class="card" style="margin-bottom:1rem;background:var(--surface-sage);border-color:var(--sage-300);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+              <div><strong>Next Focus Shield:</strong> ${esc(upcoming.subject)} — ${esc(upcoming.title)} (${esc(upcoming.day)} · ${esc(upcoming.slot)})</div>
+              <strong id="nextShieldCountdown" style="font-family:monospace;font-size:1.2rem;color:var(--sage-700);">Starts in ${formatTimer((upcoming.startMs - Date.now())/1000)}</strong>
+            </div>` : ''}
+          <div class="card" style="margin-bottom:1rem;">
+            <h3 style="margin-bottom:0.6rem;">My Joined Groups (${joinedGroupBlocks.length})</h3>
+            ${joinedGroupBlocks.length === 0 ? `<p style="color:var(--muted);margin:0;font-size:0.88rem;">You have not joined any study groups yet. Join a group block below or create a Group Study Block.</p>` : `
+              <div class="grid-2">${joinedGroupBlocks.map(g => {
+                const members = [state.user?.name || state.user?.email || 'You'];
+                return `<div class="card" style="background:var(--bg-cream);">
+                  <strong>${esc(g.groupName || (g.subject + ' Study Group'))}</strong>
+                  <div style="font-size:0.82rem;color:var(--muted);margin:0.25rem 0;">${members.length} member (${esc(members[0])})</div>
+                  <div style="font-size:0.84rem;"><strong>Subject:</strong> ${esc(g.subject)}</div>
+                  <div style="font-size:0.84rem;"><strong>Topic:</strong> ${esc(g.title)}</div>
+                  <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;"><strong>Date &amp; Time:</strong> ${esc(g.day||'Today')} · ${esc(g.slot)}</div>
+                  <div style="display:flex;gap:0.45rem;">
+                    <button class="btn-primary" style="padding:0.42rem 0.8rem;font-size:0.8rem;" onclick="ui.viewGroupId='${g.id}';render();">View Group</button>
+                    <button class="btn-ghost" style="color:var(--accent-rose);" onclick="if(confirm('Leave '+${JSON.stringify(g.groupName || (g.subject + ' Study Group'))}+'?')){state.joinedGroups=state.joinedGroups.filter(x=>x!=='${g.id}');if(ui.viewGroupId==='${g.id}')ui.viewGroupId=null;ui.groupNotice='You left the study group.';save();render();}">Leave Group</button>
+                  </div>
+                </div>`;
+              }).join('')}</div>`}
+          </div>
+          ${viewingBlock ? `
+            <div class="card" style="margin-bottom:1rem;border:2px solid var(--sage-500);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                <h3>${esc(viewingBlock.groupName || (viewingBlock.subject + ' Study Group'))}</h3>
+                <button class="btn-ghost" onclick="ui.viewGroupId=null;render();">Close</button>
+              </div>
+              <div style="font-size:0.88rem;line-height:1.6;">
+                <div><strong>Subject:</strong> ${esc(viewingBlock.subject)}</div>
+                <div><strong>Topic:</strong> ${esc(viewingBlock.title)}</div>
+                <div><strong>Date &amp; Time:</strong> ${esc(viewingBlock.day||'Today')} · ${esc(viewingBlock.slot)}</div>
+                <div><strong>Members:</strong> ${state.joinedGroups.includes(viewingBlock.id) ? esc(state.user?.name || state.user?.email || 'You') : 'No members joined yet'}</div>
+              </div>
+            </div>` : ''}
+          ${ui.scheduleFormOpen ? `
+            <form class="card" style="display:grid;gap:0.75rem;margin-bottom:1rem;border:2px solid var(--sage-500);" onsubmit="saveStudyBlockForm(event)">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><h3>${editBlock?'Edit / Reschedule Study Block':'Add Study Block (Focus Shield)'}</h3><button type="button" class="btn-ghost" onclick="ui.scheduleFormOpen=false;ui.editBlockId=null;render();">Cancel</button></div>
+              <div class="grid-3">
+                <div><label style="font-size:0.78rem;font-weight:600;">Study Date</label><input class="input" id="sbDate" type="date" value="${esc(formDate)}" required /></div>
+                <div><label style="font-size:0.78rem;font-weight:600;">Start Time</label><input class="input" id="sbStart" type="time" value="${esc(formStart)}" oninput="sbEnd.value=addMinsTime(this.value,Number(sbDur.value)||25)" required /></div>
+                <div><label style="font-size:0.78rem;font-weight:600;">End Time</label><input class="input" id="sbEnd" type="time" value="${esc(formEnd)}" required /></div>
+              </div>
+              <div class="grid-2">
+                <div><label style="font-size:0.78rem;font-weight:600;">Duration</label><select class="select" id="sbDur" onchange="sbEnd.value=addMinsTime(sbStart.value,Number(this.value))">${[15,25,45,60,90].map(m=>`<option value="${m}" ${m===formDur?'selected':''}>${m} min</option>`).join('')}</select></div>
+                <div><label style="font-size:0.78rem;font-weight:600;">Block Type</label><select class="select" id="sbType"><option value="private" ${editBlock?.type==='private'?'selected':''}>Private Block</option><option value="group" ${editBlock?.type==='group'?'selected':''}>Group Study Block</option><option value="public" ${editBlock?.type==='public'?'selected':''}>Public Block</option></select></div>
+              </div>
+              <div class="grid-2">
+                <div><label style="font-size:0.78rem;font-weight:600;">Subject / Course</label><input class="input" id="sbSubj" value="${esc(editBlock?.subject || defSubj)}" placeholder="Subject" required /></div>
+                <div><label style="font-size:0.78rem;font-weight:600;">Study Task</label><input class="input" id="sbTitle" value="${esc(editBlock?.title || defTitle)}" placeholder="Study task" required /></div>
+              </div>
+              <input class="input" id="sbGroup" value="${esc(editBlock?.groupName || (defSubj + ' Study Group'))}" placeholder="Group Name (if Group Study Block)" />
+              ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+              <button type="submit" class="btn-primary">Save Study Block</button>
+            </form>` : ''}
+          <div style="display:grid;gap:0.65rem;">
+            ${state.schedule.map(b => `
+              <div class="item-row">
+                <div><strong>${esc(b.title)}</strong><div style="font-size:0.8rem;color:var(--muted);">${esc(b.subject)} · ${esc(b.day||'Today')} · ${esc(b.slot)} · ${esc(b.type)}</div></div>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                  ${b.type === 'group' ? `<button class="btn-ghost" onclick="ui.viewGroupId='${b.id}';render();">View Group</button><button class="btn-primary" onclick="const joined=state.joinedGroups.includes('${b.id}');if(joined){if(confirm('Leave this study group?')){state.joinedGroups=state.joinedGroups.filter(x=>x!=='${b.id}');ui.groupNotice='You left the study group.';save();render();}}else{state.joinedGroups.push('${b.id}');ui.groupNotice='You joined \"'+${JSON.stringify(b.groupName || (b.subject + ' Study Group'))}+'\".';save();render();}">${state.joinedGroups.includes(b.id)?'Leave Group':'Join Group'}</button>` : ''}
+                  <button class="btn-ghost" onclick="openShieldScheduler('${b.id}')">Reschedule</button>
+                  <button class="btn-ghost" onclick="state.schedule=state.schedule.filter(x=>x.id!=='${b.id}');state.joinedGroups=state.joinedGroups.filter(x=>x!=='${b.id}');save();render();">Delete</button>
+                </div>
+              </div>`).join('') || `<div class="card" style="color:var(--muted);">No study blocks scheduled yet.</div>`}
+          </div>`;
+      }
+
+      if (state.tab === 'coach') {
+        const q = ui.currentQ || nextQuestion();
+        const coachTab = ui.coachTab || 'chat';
+        return `
+          <span class="eyebrow">AI Assistant &amp; Game Arcade</span>
+          <h2 style="font-size:1.8rem;margin-bottom:0.85rem;">AI Coach &amp; Continuous Infinite Game Arcade</h2>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <button type="button" onclick="ui.coachTab='chat';render();" style="padding:0.68rem 1.15rem;border-radius:12px;font-weight:700;border:${coachTab==='chat'?'2px solid var(--sage-600)':'1.5px solid var(--border-strong)'};background:${coachTab==='chat'?'var(--sage-500)':'var(--surface)'};color:${coachTab==='chat'?'#FFFFFF':'var(--text)'};">💬 AI Coach Chat</button>
+            <button type="button" onclick="ui.coachTab='arcade';render();" style="padding:0.68rem 1.15rem;border-radius:12px;font-weight:700;border:${coachTab==='arcade'?'2px solid var(--sage-600)':'1.5px solid var(--border-strong)'};background:${coachTab==='arcade'?'var(--sage-500)':'var(--surface)'};color:${coachTab==='arcade'?'#FFFFFF':'var(--text)'};">🎮 Continuous Infinite Game Arcade (${state.arcadeSolved || 0} Solved)</button>
+          </div>
+          ${coachTab === 'chat' ? `
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="chat-box">${state.chat.map(m => `<div class="bubble ${m.role}">${esc(m.text)}</div>`).join('')}</div>
+            <form style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;" onsubmit="event.preventDefault();const el=document.getElementById('chatIn');sendChatMsg(el.value);el.value='';">
+              <input class="input" id="chatIn" placeholder="Ask LIFORA AI..." style="flex:1;min-width:180px;" />
+              <button type="button" class="btn-secondary" onclick="startVoice()">${ui.listening?'🎙 Listening…':'🎤 Voice'}</button>
+              <button type="button" id="recBtn" class="${ui.recordingAudio?'btn-primary':'btn-secondary'}" onclick="toggleVoiceRecorder()">${ui.recordingAudio?`⏹ Stop (${ui.recordSecs}s)`:'🎙️ Voice Recorder'}</button>
+              <button type="button" class="btn-ghost" onclick="ui.voiceOn=!ui.voiceOn;if(!ui.voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();render();">${ui.voiceOn?'🔊':'🔇'}</button>
+              <button type="submit" class="btn-primary">Send</button>
+            </form>
+            ${ui.voiceNotes.length ? `<div style="display:grid;gap:0.6rem;margin-top:0.85rem;">${ui.voiceNotes.map(n=>`
+              <div style="display:flex;flex-direction:column;gap:0.45rem;padding:0.75rem;border-radius:12px;background:var(--surface-strong);border:1px solid var(--border-strong);">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+                  <strong style="font-size:0.85rem;">Voice Note (${n.secs}s)</strong>
+                  <div style="display:flex;gap:0.3rem;align-items:center;">
+                    <span style="font-size:0.74rem;color:var(--muted);">Speed:</span>
+                    ${[0.5,1,1.5,2].map(s=>`<button type="button" onclick="setNoteSpeed(${n.id},${s})" style="padding:0.2rem 0.45rem;font-size:0.72rem;font-weight:700;border-radius:6px;border:${n.rate===s?'1.5px solid var(--sage-600)':'1px solid var(--border-strong)'};background:${n.rate===s?'var(--sage-500)':'var(--surface)'};color:${n.rate===s?'#fff':'var(--text)'};">${s}x</button>`).join('')}
+                  </div>
+                </div>
+                <audio id="vnAudio-${n.id}" controls preload="metadata" src="${n.url}" style="width:100%;height:34px;"></audio>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" style="padding:0.35rem 0.8rem;font-size:0.78rem;" onclick="toggleNotePlay(${n.id})">▶ / ⏸ Play/Pause</button>
+                  <a href="${n.url}" download="lifora-voice-note-${n.id}.${n.ext||'webm'}" class="btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.78rem;text-decoration:none;">⬇ Download</a>
+                  <button type="button" class="btn-ghost" style="color:var(--accent-rose);margin-left:auto;padding:0.35rem 0.75rem;font-size:0.78rem;" onclick="deleteVoiceNote(${n.id})">🗑 Delete</button>
+                </div>
+              </div>`).join('')}</div>` : ''}
+            ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+          </div>` : `
+          <div class="arcade-banner">
+            <div><span class="eyebrow" style="color:#67e8f9;">CONTINUOUS INFINITE GAME ARCADE</span><h3 style="color:#f8fafc;margin:0.2rem 0;">${esc(q.prompt)}</h3><div style="font-size:0.84rem;color:#cbd5e1;">Solved: ${state.arcadeSolved || 0} (non-repeating questions)</div></div>
+            <form onsubmit="submitArcade(event)" style="display:flex;gap:0.5rem;">
+              <input class="input" id="arcadeAns" type="number" placeholder="Answer" required style="width:110px;background:#0f172a;color:#f8fafc;border-color:#475569;" />
+              <button type="submit" class="btn-primary">Check</button>
+            </form>
+          </div>`}`;
+      }
+
+      if (state.tab === 'community') {
+        if (!state.communityPosts) state.communityPosts = {};
+        const userName = state.user?.name || state.user?.email || 'LIFORA Member';
+        const q = (ui.commSearch || '').trim().toLowerCase();
+        const cat = ui.commCat || 'All';
+        const cats = ['All', 'Recommended', ...new Set(COMMUNITIES.map(c => c.category))];
+        const kw = [...state.selectedCourses, state.selectedGoal].join(' ').toLowerCase();
+        const enriched = COMMUNITIES.map(c => {
+          const isJoined = state.joinedCommunities.includes(c.id);
+          const recommended = c.tags.some(t => kw.includes(t));
+          const members = isJoined && !c.members.some(m => m.name === userName) ? [...c.members, { name: userName, role: 'Member' }] : c.members;
+          const posts = [...(state.communityPosts[c.id] || []), ...c.posts];
+          return { ...c, isJoined, recommended, members, posts };
+        });
+        const joinedList = enriched.filter(c => c.isJoined);
+        const filtered = enriched.filter(c => {
+          if (cat === 'Recommended' && !c.recommended) return false;
+          if (cat !== 'All' && cat !== 'Recommended' && c.category !== cat) return false;
+          if (!q) return true;
+          return c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.purpose.toLowerCase().includes(q);
+        });
+        const viewing = ui.viewCommId ? enriched.find(c => c.id === ui.viewCommId) : null;
+        const avatar = (txt, bg, sz = 42) => `<div style="width:${sz}px;height:${sz}px;border-radius:12px;background:${bg};color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:${Math.round(sz*0.36)}px;flex-shrink:0;">${esc(txt)}</div>`;
+        const roleTag = (r) => `<span class="pill" style="padding:0.12rem 0.5rem;font-size:0.7rem;background:${r==='Admin'?'#FEE2E2':r==='Moderator'?'#EDE9FE':'var(--surface-sage)'};color:${r==='Admin'?'#991B1B':r==='Moderator'?'#5B21B6':'var(--sage-700)'};border:none;">${esc(r)}</span>`;
+        return `
+          <span class="eyebrow">LIFORA Community</span>
+          <h2 style="font-size:1.8rem;margin-bottom:0.85rem;">Discover &amp; Manage Communities</h2>
+          ${ui.commNotice ? `<div class="alert info" style="margin-bottom:1rem;">✓ ${esc(ui.commNotice)}</div>` : ''}
+          <div class="card" style="margin-bottom:1rem;">
+            <h3 style="margin-bottom:0.65rem;">My Joined Communities (${joinedList.length})</h3>
+            ${joinedList.length === 0 ? `<p style="color:var(--muted);margin:0;font-size:0.88rem;">You have not joined any communities yet. Open community details below before joining.</p>` : `
+              <div class="grid-2">${joinedList.map(c => `
+                <div class="card" style="background:var(--bg-cream);padding:1rem;">
+                  <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.55rem;">
+                    ${avatar(c.initials, c.accent, 40)}
+                    <div><strong>${esc(c.name)}</strong><div style="font-size:0.78rem;color:var(--muted);">${esc(c.category)} · ${c.members.length} members</div></div>
+                  </div>
+                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <button class="btn-primary" style="padding:0.42rem 0.8rem;font-size:0.8rem;" onclick="ui.viewCommId='${c.id}';ui.commTab='discussions';render();">Open ${esc(c.name)}</button>
+                    <button class="btn-ghost" style="color:var(--accent-rose);" onclick="if(confirm('Leave '+${JSON.stringify(c.name)}+'?')){state.joinedCommunities=state.joinedCommunities.filter(x=>x!=='${c.id}');ui.commNotice='You left \"'+${JSON.stringify(c.name)}+'\".';save();render();}">Leave</button>
+                  </div>
+                </div>`).join('')}</div>`}
+          </div>
+          ${viewing ? `
+            <div class="card" style="margin-bottom:1rem;border:2px solid var(--sage-500);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.8rem;margin-bottom:0.85rem;">
+                <div style="display:flex;align-items:center;gap:0.8rem;">
+                  ${avatar(viewing.initials, viewing.accent, 52)}
+                  <div><h3 style="margin:0;">${esc(viewing.name)}</h3><div style="font-size:0.82rem;color:var(--muted);">${esc(viewing.category)} · ${viewing.members.length} members · Admin: ${esc(viewing.admin.name)}</div></div>
+                </div>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                  ${viewing.isJoined
+                    ? `<button class="btn-ghost" style="color:var(--accent-rose);" onclick="if(confirm('Leave '+${JSON.stringify(viewing.name)}+'?')){state.joinedCommunities=state.joinedCommunities.filter(x=>x!=='${viewing.id}');ui.commNotice='You left \"'+${JSON.stringify(viewing.name)}+'\".';save();render();}">Leave ${esc(viewing.name)}</button>`
+                    : `<button class="btn-primary" onclick="if(confirm('Join '+${JSON.stringify(viewing.name)}+'?')){state.joinedCommunities.push('${viewing.id}');ui.commNotice='You joined \"'+${JSON.stringify(viewing.name)}+'\". Available under My Joined Communities.';ui.commTab='discussions';save();render();}">Join ${esc(viewing.name)}</button>`}
+                  <button class="btn-ghost" onclick="ui.viewCommId=null;render();">Close</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                ${[['overview','Details & Rules'],['members',`Members (${viewing.members.length})`],['discussions',`Posts (${viewing.posts.length})`],['activities','Activities']].map(([k,l])=>`<button class="${(ui.commTab||'overview')===k?'btn-primary':'btn-ghost'}" style="padding:0.4rem 0.75rem;font-size:0.8rem;" onclick="ui.commTab='${k}';render();">${l}</button>`).join('')}
+              </div>
+              ${(ui.commTab||'overview')==='overview' ? `
+                <div style="font-size:0.9rem;line-height:1.6;">
+                  <div><strong>Description:</strong> ${esc(viewing.desc)}</div>
+                  <div><strong>Purpose:</strong> ${esc(viewing.purpose)}</div>
+                  <div style="margin-top:0.5rem;"><strong>Admin:</strong> ${esc(viewing.admin.name)} (${esc(viewing.admin.title)}) ${roleTag('Admin')}</div>
+                  <div style="margin-top:0.5rem;"><strong>Joining Rules:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem;">${viewing.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+                </div>` : (ui.commTab==='members') ? `
+                <div class="grid-3">${viewing.members.map(m=>`<div style="display:flex;align-items:center;gap:0.55rem;padding:0.55rem;border-radius:10px;background:var(--bg-cream);">${avatar(m.name.split(' ').map(x=>x[0]).join('').slice(0,2),viewing.accent,34)}<div><div style="font-weight:700;font-size:0.85rem;">${esc(m.name)}</div>${roleTag(m.role)}</div></div>`).join('')}</div>` : (ui.commTab==='discussions') ? `
+                ${viewing.isJoined ? `<form style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;" onsubmit="event.preventDefault();const tx=document.getElementById('commPostIn').value.trim();if(!tx)return;if(!state.communityPosts['${viewing.id}'])state.communityPosts['${viewing.id}']=[];state.communityPosts['${viewing.id}'].unshift({author:${JSON.stringify(userName)},role:'Member',time:'Just now',text:tx});save();render();"><input class="input" id="commPostIn" placeholder="Write a post in ${esc(viewing.name)}..." style="flex:1;min-width:180px;" required /><button type="submit" class="btn-primary">Post</button></form>` : `<p style="color:var(--muted);font-size:0.85rem;">Join ${esc(viewing.name)} to post in discussions.</p>`}
+                <div style="display:grid;gap:0.55rem;">${viewing.posts.map(p=>`<div style="padding:0.75rem;border-radius:12px;background:var(--bg-cream);"><strong>${esc(p.author)}</strong> ${roleTag(p.role)} <span style="font-size:0.76rem;color:var(--muted);">· ${esc(p.time)}</span><div style="margin-top:0.25rem;font-size:0.9rem;">${esc(p.text)}</div></div>`).join('')}</div>` : `
+                <ul style="margin:0;padding-left:1.2rem;line-height:1.8;">${viewing.activities.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`}
+            </div>` : ''}
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <input class="input" type="search" value="${esc(ui.commSearch||'')}" oninput="ui.commSearch=this.value;render();" placeholder="Search communities..." style="flex:1;min-width:200px;" />
+            <select class="select" onchange="ui.commCat=this.value;render();" style="width:auto;min-width:160px;">${cats.map(ct=>`<option value="${esc(ct)}" ${cat===ct?'selected':''}>${esc(ct)}</option>`).join('')}</select>
+          </div>
+          <div class="grid-2">${filtered.map(c => `
+            <div class="card" style="display:flex;flex-direction:column;gap:0.55rem;">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                ${avatar(c.initials, c.accent, 44)}
+                <div><h3 style="margin:0;font-size:1.05rem;">${esc(c.name)}</h3><div style="font-size:0.78rem;color:var(--muted);">${esc(c.category)} · ${c.members.length} members · Admin: ${esc(c.admin.name)}</div></div>
+              </div>
+              <p style="color:var(--text-secondary);font-size:0.88rem;margin:0;">${esc(c.desc)}</p>
+              <div style="font-size:0.8rem;color:var(--muted);"><strong>Purpose:</strong> ${esc(c.purpose)}</div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn-secondary" style="flex:1;" onclick="ui.viewCommId='${c.id}';ui.commTab='overview';render();">View Community Details</button>
+                ${c.isJoined
+                  ? `<button class="btn-ghost" style="color:var(--accent-rose);" onclick="if(confirm('Leave '+${JSON.stringify(c.name)}+'?')){state.joinedCommunities=state.joinedCommunities.filter(x=>x!=='${c.id}');ui.commNotice='You left \"'+${JSON.stringify(c.name)}+'\".';save();render();}">Leave ${esc(c.name)}</button>`
+                  : `<button class="btn-primary" style="flex:1;" onclick="if(confirm('Join '+${JSON.stringify(c.name)}+'?')){state.joinedCommunities.push('${c.id}');ui.commNotice='You joined \"'+${JSON.stringify(c.name)}+'\". Available under My Joined Communities.';ui.viewCommId='${c.id}';ui.commTab='discussions';save();render();}">Join ${esc(c.name)}</button>`}
+              </div>
+            </div>`).join('') || `<div class="card" style="color:var(--muted);">No communities match your search.</div>`}</div>`;
+      }
+
+      return `
+        <span class="eyebrow">Profile &amp; Settings</span>
+        <h2 style="font-size:1.8rem;margin-bottom:1rem;">${esc(state.user?.name || 'Member')}</h2>
+        <div class="grid-4" style="margin-bottom:1rem;">
+          <div class="card"><span class="eyebrow">Completed Tasks</span><div class="kpi-val">${done}</div></div>
+          <div class="card"><span class="eyebrow">Progress</span><div class="kpi-val">${pct}%</div></div>
+          <div class="card"><span class="eyebrow">Study Hours</span><div class="kpi-val">${hours}h</div></div>
+          <div class="card"><span class="eyebrow">Achievements</span><div class="kpi-val">${state.achievements.length}</div></div>
+        </div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div style="margin-bottom:0.75rem;"><strong>Email:</strong> ${esc(state.user?.email || '')}</div>
+          <div style="margin-bottom:0.75rem;"><strong>Goal:</strong> ${esc(state.selectedGoal || 'Not set')}</div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn-secondary" onclick="toggleTheme()">Toggle ${state.theme==='dark'?'Light':'Dark'} Mode</button><button class="btn-ghost" style="color:var(--accent-rose);" onclick="logout()">Sign Out</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <h3 style="margin:0;">Selected Courses (${state.selectedCourses.length}/5)</h3>
+            <button class="btn-primary" onclick="finishOnboarding();alert('Courses and study plan updated!');">Save &amp; Refresh Plan</button>
+          </div>
+          <div class="tag-grid">${COURSES.map(c => `<button type="button" class="tag-card ${state.selectedCourses.includes(c)?'active':''}" onclick="toggleCourse('${esc(c)}')">${esc(c)}</button>`).join('')}</div>
+        </div>`;
+    }
+
+    function renderAdmin() {
+      const done = state.tasks.filter(t => t.done).length;
+      return `
+        <div class="app-shell">
+          <aside class="sidebar">
+            <div class="brand">${LOGO_SVG}<span class="brand-text">LIFORA Admin</span></div>
+            <div class="side-nav">
+              <button class="nav-item ${state.adminTab==='overview'?'active':''}" onclick="setAdminTab('overview')">Overview</button>
+              <button class="nav-item ${state.adminTab==='privacy'?'active':''}" onclick="setAdminTab('privacy')">Privacy &amp; Focus</button>
+              <button class="nav-item ${state.adminTab==='topics'?'active':''}" onclick="setAdminTab('topics')">Focus Topics</button>
+            </div>
+            <button class="btn-secondary" onclick="setView('app')">← Back to App</button>
+          </aside>
+          <div class="main">
+            <div class="topbar"><strong>Admin Portal (Genuine Data Only)</strong><button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️':'🌙'}</button></div>
+            <div class="content">
+              ${state.adminTab === 'overview' ? `
+                <div class="grid-4">
+                  <div class="card"><span class="eyebrow">Registered Users</span><div class="kpi-val">${state.accounts.length}</div></div>
+                  <div class="card"><span class="eyebrow">Real Logins</span><div class="kpi-val">${state.loginCount || 0}</div></div>
+                  <div class="card"><span class="eyebrow">Completed Tasks</span><div class="kpi-val">${done}</div></div>
+                  <div class="card"><span class="eyebrow">Study Blocks</span><div class="kpi-val">${state.schedule.length}</div></div>
+                </div>
+              ` : state.adminTab === 'privacy' ? `
+                <div class="card">
+                  <span class="eyebrow">Privacy &amp; Focus Oversight</span>
+                  <h2 style="margin-bottom:0.8rem;">Real Schedule Metrics</h2>
+                  <div class="grid-3">
+                    <div class="card"><span class="eyebrow">Total Sessions</span><div class="kpi-val">${state.schedule.length}</div></div>
+                    <div class="card"><span class="eyebrow">Private Blocks</span><div class="kpi-val">${state.schedule.filter(s=>s.type==='private').length}</div></div>
+                    <div class="card"><span class="eyebrow">Focus Shield Active</span><div class="kpi-val">${state.focusShieldActive?1:0}</div></div>
+                  </div>
+                </div>
+              ` : `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                  <h2 style="font-size:1.7rem;">Focus Topic Management</h2>
+                  <button class="btn-primary" onclick="ui.topicFormOpen=!ui.topicFormOpen;render();">+ Add New Focus Topic</button>
+                </div>
+                ${ui.topicFormOpen ? `
+                  <form class="card" style="display:grid;gap:0.75rem;margin-bottom:1rem;" onsubmit="event.preventDefault();const n=document.getElementById('ftName').value.trim();const d=document.getElementById('ftDesc').value.trim();if(!n)return;state.focusTopics.push({id:'ft'+Date.now(),name:n,desc:d,icon:state.newTopicEmoji});ui.topicFormOpen=false;save();render();">
+                    <div class="grid-2"><input class="input" id="ftName" placeholder="Topic Name" required /><input class="input" id="ftIcon" value="${esc(state.newTopicEmoji)}" oninput="state.newTopicEmoji=this.value;" placeholder="Iconic Emoji" /></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">${ICONIC_EMOJIS.map(em => `<button type="button" class="emoji-btn ${state.newTopicEmoji===em?'active':''}" onclick="state.newTopicEmoji='${em}';render();">${em}</button>`).join('')}</div>
+                    <input class="input" id="ftDesc" placeholder="Description" />
+                    <button type="submit" class="btn-primary">Save Focus Topic</button>
+                  </form>` : ''}
+                <div class="grid-3">${state.focusTopics.map(ft => `<div class="card"><div style="font-size:1.8rem;">${esc(ft.icon)}</div><h3>${esc(ft.name)}</h3><p style="color:var(--muted);font-size:0.86rem;">${esc(ft.desc||'')}</p></div>`).join('') || `<div class="card" style="color:var(--muted);">No custom focus topics yet.</div>`}</div>
+              `}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderApp() {
+      const nav = [
+        ['dashboard','⊞ Dashboard'],
+        ['tasks','✓ Tasks & Planning'],
+        ['schedule','◷ Calendar & Schedule'],
+        ['coach','✦ AI & Game Arcade'],
+        ['community','◎ Community'],
+        ['profile','○ Profile & Settings']
+      ];
+      return `
+        <div class="app-shell">
+          <aside class="sidebar">
+            <div class="brand">${LOGO_SVG}<span class="brand-text">LIFORA</span></div>
+            <div class="side-nav">${nav.map(([k,l]) => `<button class="nav-item ${state.tab===k?'active':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>
+            <button class="btn-ghost" style="margin-bottom:0.4rem;" onclick="setView('admin')">Admin Portal</button>
+            <button class="btn-ghost" style="color:var(--accent-rose);" onclick="logout()">Sign Out</button>
+          </aside>
+          <div class="main">
+            <div class="topbar"><strong>LIFORA</strong><div style="display:flex;gap:0.5rem;"><button class="btn-ghost" onclick="ui.cmdOpen=true;render();">⌘ Commands</button><button class="btn-ghost" onclick="setView('admin')">Admin</button><button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️':'🌙'}</button></div></div>
+            <div class="content">${renderAppTab()}</div>
+          </div>
+          <nav class="bottom-nav">${nav.slice(0,5).map(([k,l]) => `<button class="${state.tab===k?'active':''}" onclick="setTab('${k}')">${l.split(' ').slice(1,2).join('')}</button>`).join('')}</nav>
+        </div>`;
+    }
+
+    function getHtmlStudyContent(subject, topic) {
+      const s = `${subject || ''} ${topic || ''}`.toLowerCase();
+      if (/html|css|responsive|flexbox|grid|semantic/.test(s)) {
+        return {
+          summary: 'Semantic HTML gives meaning to page structure for accessibility and SEO, while modern CSS (Flexbox, Grid, clamp(), and custom properties) adapts layouts cleanly across mobile, tablet, and desktop.',
+          keyPoints: [
+            'Use <header>, <nav>, <main>, <section>, <article>, and <footer> instead of generic <div> wrappers.',
+            'Use CSS Grid for 2D layouts and Flexbox for 1D rows or alignment.',
+            'Design mobile-first with CSS variables so Light and Dark modes stay high-contrast.'
+          ],
+          diagram: '<header>  Logo + Nav  </header>\n<aside> Nav </aside>  |  <main> <section> Content </section> </main>\n<footer>  Links  </footer>',
+          codeLabel: 'Responsive Grid (HTML + CSS)',
+          code: '.layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }\n.card { padding: clamp(1rem, 2vw, 1.5rem); background: var(--surface); color: var(--text); }',
+          example: 'Using repeat(auto-fit, minmax(260px, 1fr)) stacks cards in 1 column on phones and 3+ columns on desktops automatically.'
+        };
+      }
+      if (/react|state|component|api|frontend/.test(s)) {
+        return {
+          summary: 'React builds UIs from reusable components. useState and useEffect keep views synchronized with user input and REST API data.',
+          keyPoints: [
+            'Pass data via props and never mutate state directly.',
+            'Always handle loading, error, and empty UI states on API calls.',
+            'Use unique, stable key props on list items.'
+          ],
+          diagram: 'User Action -> setState() -> Re-render -> useEffect() -> fetch(API) -> Updated UI',
+          codeLabel: 'React Fetch Pattern',
+          code: 'useEffect(() => {\n  let active = true;\n  fetch("/api/data").then(r => r.json()).then(d => { if (active) setData(d); });\n  return () => { active = false; };\n}, []);',
+          example: 'Marking a task done updates state immutably with map() and recalculates completion percentage instantly.'
+        };
+      }
+      if (/quantum|qubit|superposition|qiskit/.test(s)) {
+        return {
+          summary: 'A qubit holds a linear superposition α|0⟩ + β|1⟩. Quantum gates manipulate amplitudes so interference amplifies correct outcomes.',
+          keyPoints: [
+            'Probabilities equal |α|² and |β|², summing to 1.',
+            'Hadamard (H) creates superposition; H + CNOT creates entanglement (Bell state).',
+            'All quantum gates except measurement are reversible.'
+          ],
+          diagram: 'q0: |0⟩ --[H]--●--[M]\nq1: |0⟩ -------⊕--[M]',
+          codeLabel: 'Bell State (Qiskit)',
+          code: 'qc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])',
+          example: 'Repeated measurement of a Bell pair yields roughly 50% "00" and 50% "11".'
+        };
+      }
+      if (/cyber|security|owasp|tls|encrypt/.test(s)) {
+        return {
+          summary: 'Defensive security protects confidentiality, integrity, and availability through least privilege, HTTPS/TLS, output escaping, and strong authentication.',
+          keyPoints: [
+            'Hash passwords with a unique per-user salt (never store plain text).',
+            'Escape untrusted HTML output to prevent XSS and parameterize DB queries.',
+            'Enforce MFA and rate limiting on login endpoints.'
+          ],
+          diagram: 'User -> HTTPS + MFA -> Rate Limit -> Input Validation -> Least Privilege -> Audit Log',
+          codeLabel: 'HTML Output Escaping',
+          code: 'const esc = (s) => String(s).replace(/[&<>"\']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;","\'":"&#39;"}[c]));',
+          example: 'Escaping user text prevents injected <script> tags from executing in the browser.'
+        };
+      }
+      return {
+        summary: `Focused deep dive into "${topic || 'Core Concepts'}" (${subject || 'Study'}). Review the core explanation, trace one concrete example, and finish with a quick recall check while the timer runs.`,
+        keyPoints: [
+          `Summarize "${topic || 'this topic'}" in 2–3 sentences in your own words.`,
+          `List the 3 key rules or patterns used in ${subject || 'this subject'}.`,
+          'Work through one practical example and note common edge cases.'
+        ],
+        diagram: '1. Core Idea -> 2. Key Rules -> 3. Worked Example -> 4. Active Recall',
+        codeLabel: 'Active Recall Template',
+        code: `Topic: ${topic || 'Study'}\n1. Main idea:\n2. Key rule:\n3. Example:\n4. Follow-up question:`,
+        example: `Apply "${topic || 'this topic'}" to one real problem right now, checking your answer during the final 2 minutes.`
+      };
+    }
+
+    function renderShieldOverlay() {
+      const rt = state.shieldRuntime;
+      if (!rt) return '';
+      if (rt.completed) {
+        return `
+          <div style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:1.2rem;">
+            <div style="width:100%;max-width:480px;background:#1e293b;color:#f8fafc;border-radius:24px;border:1.5px solid rgba(134,239,172,0.45);padding:2.2rem 1.8rem;text-align:center;">
+              <div style="font-size:2.4rem;margin-bottom:0.5rem;">🎉</div>
+              <span class="pill" style="background:rgba(16,185,129,0.2);color:#86efac;border-color:rgba(134,239,172,0.45);margin-bottom:0.75rem;">Session Complete · 00:00</span>
+              <div style="font-size:0.84rem;color:#94a3b8;font-weight:600;">${esc(rt.subject)}</div>
+              <h2 style="color:#fff;margin:0.2rem 0 0.7rem;font-size:1.4rem;">${esc(rt.task)}</h2>
+              <p style="color:#cbd5e1;font-size:0.9rem;margin:0 0 1.5rem;">Your scheduled study timer has reached zero. Restart the same session or end it completely.</p>
+              <div style="display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="restartShieldSession()">↻ Restart Session</button>
+                <button type="button" class="btn-secondary" style="background:rgba(16,185,129,0.2);color:#86efac;border-color:rgba(134,239,172,0.5);" onclick="endShieldSession('completed')">End Session</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      const rem = rt.paused ? rt.pausedRemaining : Math.max(0, Math.ceil((rt.endMs - Date.now()) / 1000));
+      const lesson = getHtmlStudyContent(rt.subject, rt.task);
+      const showContent = ui.shieldContentOpen !== false;
+      return `
+        <div style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.94);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
+          <div style="width:100%;max-width:900px;max-height:92vh;background:#1e293b;color:#f8fafc;border-radius:24px;border:1.5px solid rgba(165,180,252,0.4);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:1.15rem 1.4rem;background:rgba(15,23,42,0.72);border-bottom:1px solid rgba(148,163,184,0.25);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.85rem;flex-shrink:0;">
+              <div style="flex:1;min-width:220px;">
+                <span class="pill" style="background:rgba(99,102,241,0.22);color:#c7d2fe;border-color:rgba(165,180,252,0.35);margin-bottom:0.35rem;">🛡️ Focus Shield Active</span>
+                <div style="font-size:0.8rem;color:#94a3b8;font-weight:600;">${esc(rt.subject)}</div>
+                <button type="button" onclick="ui.shieldContentOpen=(ui.shieldContentOpen===false?true:false);render();" style="background:none;border:none;padding:0;text-align:left;color:#fff;font-size:1.25rem;font-weight:700;text-decoration:underline;text-decoration-color:rgba(103,232,249,0.5);cursor:pointer;">${esc(rt.task)}</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+                <div style="text-align:right;">
+                  <div id="shieldOverlayTime" style="font-size:2.1rem;font-weight:800;font-family:monospace;color:${rt.paused?'#fde68a':'#67e8f9'};line-height:1;">${formatTimer(rem)}</div>
+                  <div style="font-size:0.72rem;color:#cbd5e1;">${rt.paused?'Paused':'Timer running continuously'}</div>
+                </div>
+                <button type="button" class="btn-primary" onclick="pauseResumeShield()">${rt.paused?'▶ Resume':'⏸ Pause'}</button>
+              </div>
+            </div>
+            ${showContent ? `
+            <div style="padding:1.25rem 1.4rem;overflow-y:auto;display:grid;gap:1rem;text-align:left;flex:1;">
+              <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:0.95rem 1.1rem;">
+                <div style="font-size:0.72rem;font-weight:700;color:#67e8f9;text-transform:uppercase;margin-bottom:0.3rem;">📖 Concept Explanation</div>
+                <p style="margin:0;color:#e2e8f0;font-size:0.92rem;line-height:1.6;">${esc(lesson.summary)}</p>
+              </div>
+              <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:0.95rem 1.1rem;">
+                <div style="font-size:0.72rem;font-weight:700;color:#a5b4fc;text-transform:uppercase;margin-bottom:0.35rem;">✅ Key Points</div>
+                <ul style="margin:0;padding-left:1.2rem;color:#e2e8f0;font-size:0.88rem;line-height:1.65;">${lesson.keyPoints.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+              </div>
+              <div style="background:rgba(15,23,42,0.68);border:1px solid rgba(103,232,249,0.28);border-radius:14px;padding:0.95rem 1.1rem;">
+                <div style="font-size:0.72rem;font-weight:700;color:#67e8f9;text-transform:uppercase;margin-bottom:0.35rem;">🗺️ Diagram</div>
+                <pre style="margin:0;color:#e0f2fe;font-size:0.8rem;font-family:monospace;overflow-x:auto;">${esc(lesson.diagram)}</pre>
+              </div>
+              <div style="background:#0b1120;border:1px solid rgba(148,163,184,0.28);border-radius:14px;padding:0.95rem 1.1rem;">
+                <div style="font-size:0.72rem;font-weight:700;color:#86efac;text-transform:uppercase;margin-bottom:0.35rem;">💻 ${esc(lesson.codeLabel)}</div>
+                <pre style="margin:0;color:#f1f5f9;font-size:0.8rem;font-family:monospace;overflow-x:auto;"><code>${esc(lesson.code)}</code></pre>
+              </div>
+              <div style="background:rgba(99,102,241,0.12);border:1px solid rgba(165,180,252,0.3);border-radius:14px;padding:0.95rem 1.1rem;">
+                <div style="font-size:0.72rem;font-weight:700;color:#c7d2fe;text-transform:uppercase;margin-bottom:0.25rem;">💡 Practical Example</div>
+                <p style="margin:0;color:#e2e8f0;font-size:0.88rem;line-height:1.55;">${esc(lesson.example)}</p>
+              </div>
+            </div>` : `<div style="padding:1.8rem;text-align:center;color:#cbd5e1;">Content hidden — timer is still running. <button type="button" class="btn-primary" style="margin-left:0.5rem;" onclick="ui.shieldContentOpen=true;render();">Open Content</button></div>`}
+            <div style="padding:0.65rem 1.4rem;background:rgba(15,23,42,0.72);border-top:1px solid rgba(148,163,184,0.2);font-size:0.76rem;color:#cbd5e1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
+              <span>Admin-approved apps: ${APPROVED_APPS.join(', ')}</span>
+              <button type="button" onclick="ui.shieldContentOpen=(ui.shieldContentOpen===false?true:false);render();" style="background:none;border:none;color:#67e8f9;font-weight:700;cursor:pointer;">${showContent?'Hide Study Content':'Open Study Content'}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderForgot() {
+      return `
+        <div class="auth-wrap"><div class="auth-shell">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <button class="brand" onclick="setView('login')">${LOGO_SVG}<span class="brand-text">LIFORA</span></button>
+            <button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️ Light':'🌙 Dark'}</button>
+          </div>
+          <div class="card auth-box">
+            <h1 style="font-size:1.75rem;text-align:center;margin-bottom:0.4rem;">Forgot Password</h1>
+            <p style="color:var(--muted);text-align:center;font-size:0.9rem;margin:0 0 1.25rem;">Enter your registered email to reset your password.</p>
+            <form onsubmit="handleForgotPassword(event)" style="display:grid;gap:0.85rem;">
+              <div><label style="font-size:0.82rem;font-weight:700;color:var(--text);">Registered Email</label><input class="input" id="forgotEmail" type="email" value="${esc(ui.prefillEmail||'')}" required placeholder="you@example.com" /></div>
+              ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+              <button type="submit" class="btn-primary" style="width:100%;">Send Reset Link</button>
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="setView('login')">← Back to Login</button>
+            </form>
+          </div>
+        </div></div>`;
+    }
+
+    function renderReset() {
+      return `
+        <div class="auth-wrap"><div class="auth-shell">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <button class="brand" onclick="setView('login')">${LOGO_SVG}<span class="brand-text">LIFORA</span></button>
+            <button class="btn-ghost" onclick="toggleTheme()">${state.theme==='dark'?'☀️ Light':'🌙 Dark'}</button>
+          </div>
+          <div class="card auth-box">
+            <h1 style="font-size:1.75rem;text-align:center;margin-bottom:0.4rem;">Reset Password</h1>
+            <p style="color:var(--muted);text-align:center;font-size:0.9rem;margin:0 0 1.25rem;">Create and confirm your new password.</p>
+            <form onsubmit="handleResetPassword(event)" style="display:grid;gap:0.85rem;">
+              <div><label style="font-size:0.82rem;font-weight:700;color:var(--text);">New Password</label>
+                <div class="pw-wrap"><input class="input" id="resetPw" type="${ui.showPw?'text':'password'}" required minlength="6" placeholder="Min. 6 characters" />
+                <button type="button" class="pw-toggle" onclick="ui.showPw=!ui.showPw;render();">${ui.showPw?'Hide':'Show'}</button></div>
+              </div>
+              <div><label style="font-size:0.82rem;font-weight:700;color:var(--text);">Confirm New Password</label>
+                <div class="pw-wrap"><input class="input" id="resetPw2" type="${ui.showPw2?'text':'password'}" required minlength="6" placeholder="Repeat new password" />
+                <button type="button" class="pw-toggle" onclick="ui.showPw2=!ui.showPw2;render();">${ui.showPw2?'Hide':'Show'}</button></div>
+              </div>
+              ${ui.info && !ui.error ? `<div class="alert info">${esc(ui.info)}</div>` : ''}
+              ${ui.error ? `<div class="alert error">${esc(ui.error)}</div>` : ''}
+              <button type="submit" class="btn-primary" style="width:100%;">Reset Password</button>
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="setView('login')">← Back to Login</button>
+            </form>
+          </div>
+        </div></div>`;
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      let html = '';
+      if (!state.user && (state.view === 'app' || state.view === 'admin')) state.view = 'login';
+      if (state.view === 'login') html = renderLogin();
+      else if (state.view === 'register') html = renderRegister();
+      else if (state.view === 'forgot') html = renderForgot();
+      else if (state.view === 'reset') html = renderReset();
+      else if (state.view === 'terms') html = renderTerms();
+      else if (state.view === 'onboarding') html = renderOnboarding();
+      else if (state.view === 'admin') html = renderAdmin();
+      else html = renderApp();
+      if (ui.shieldToast) html += `<div style="position:fixed;bottom:1.2rem;right:1.2rem;z-index:10000;background:#1e293b;color:#f8fafc;border:1px solid #6366f1;border-radius:14px;padding:0.85rem 1.15rem;max-width:360px;font-size:0.86rem;font-weight:600;">🛡️ ${esc(ui.shieldToast)}</div>`;
+      if (state.user && ui.cmdOpen) html += renderCommandCenterModal();
+      if (state.user && state.shieldRuntime) html += renderShieldOverlay();
+      root.innerHTML = html;
+    }
+
+    applyTheme();
+    render();
+    handleOAuthReturn();
+  </script>
+</body>
+</html>

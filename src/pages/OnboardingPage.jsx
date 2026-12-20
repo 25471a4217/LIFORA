@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { getQuestionsForUserTopics } from '../data/quizQuestions';
+import { buildRoadmapTasks } from '../services/roadmapGenerator';
 
-const SKILL_ITEMS = [
+export const SKILL_ITEMS = [
   // Core Tech & AI
   { id: 'Full Stack Development', label: 'Full Stack Development', icon: '💻', tag: 'Core Tech' },
   { id: 'Prompt Engineering', label: 'Prompt Engineering', icon: '🤖', tag: 'AI Skill' },
@@ -66,61 +67,78 @@ const GOAL_ITEMS = [
 const JOB_ROLES = [
   {
     title: 'Generative AI & Prompt Engineer',
-    salary: '$140,000 - $210,000 / yr',
+    salary: '$140,000 - $210,000 / yr • ₹25L - ₹60L / yr',
     skills: ['Prompt Engineering', 'LLM & Agentic AI', 'Generative AI & RAG', 'AI & Machine Learning'],
     matchScore: 98,
     demand: '🔥 High Demand',
   },
   {
     title: 'Senior Full Stack Engineer',
-    salary: '$130,000 - $185,000 / yr',
+    salary: '$130,000 - $185,000 / yr • ₹18L - ₹45L / yr',
     skills: ['Full Stack Development', 'Frontend & React', 'Backend & Microservices', 'API Design & GraphQL'],
     matchScore: 96,
     demand: '💼 Massive Demand',
   },
   {
     title: 'Quantum Software & Algorithm Engineer',
-    salary: '$160,000 - $240,000 / yr',
+    salary: '$160,000 - $240,000 / yr • ₹30L - ₹70L / yr',
     skills: ['Quantum Computing', 'AI & Machine Learning', 'System Architecture'],
     matchScore: 95,
     demand: '⚛️ Emerging Tech',
   },
   {
     title: 'AI Systems & LLM Architect',
-    salary: '$155,000 - $225,000 / yr',
+    salary: '$155,000 - $225,000 / yr • ₹28L - ₹65L / yr',
     skills: ['LLM & Agentic AI', 'System Architecture', 'Prompt Engineering', 'NLP & Language Models'],
     matchScore: 97,
     demand: '🔥 Top Tier Career',
   },
   {
     title: 'Cyber Security Architect & Ethical Hacker',
-    salary: '$135,000 - $195,000 / yr',
+    salary: '$135,000 - $195,000 / yr • ₹20L - ₹50L / yr',
     skills: ['Cyber Security', 'Ethical Hacking', 'Backend & Microservices'],
     matchScore: 94,
     demand: '🛡️ Critical Demand',
   },
   {
     title: 'Tech Startup Founder / CTO',
-    salary: '$150,000 - $300,000+ / yr',
+    salary: '$150,000 - $300,000+ / yr • ₹25L - ₹80L+ / yr',
     skills: ['Entrepreneurship', 'Full Stack Development', 'Product Management', 'Executive Leadership'],
     matchScore: 99,
     demand: '🚀 High Growth',
   },
   {
     title: 'Data & Machine Learning Engineer',
-    salary: '$145,000 - $205,000 / yr',
+    salary: '$145,000 - $205,000 / yr • ₹22L - ₹55L / yr',
     skills: ['Data Science', 'Data Engineering & ETL', 'Deep Learning & Vision', 'Database & SQL/NoSQL'],
     matchScore: 95,
     demand: '📊 High Demand',
   },
   {
     title: 'Robotics & Automation Engineer',
-    salary: '$130,000 - $190,000 / yr',
+    salary: '$130,000 - $190,000 / yr • ₹18L - ₹48L / yr',
     skills: ['Robotics & Automation', 'Embedded Systems & IoT', 'AI & Machine Learning'],
     matchScore: 93,
     demand: '🤖 Future Tech',
   },
 ];
+
+function formatDualCurrency(salaryStr) {
+  const s = String(salaryStr || '');
+  if (s.includes('₹')) return s;
+  const nums = s.match(/[\d,]+/g);
+  if (!nums || nums.length === 0) return s;
+  const toInrLakh = (usdStr) => {
+    const val = Number(usdStr.replace(/,/g, ''));
+    if (!Number.isFinite(val) || val <= 0) return '';
+    const lakhs = Math.round((val * 84) / 100000);
+    return `₹${lakhs}L`;
+  };
+  const first = toInrLakh(nums[0]);
+  const second = nums[1] ? toInrLakh(nums[1]) : '';
+  if (!first) return s;
+  return `${s} • ${second ? `${first} - ${second}` : first} / yr`;
+}
 
 const CONNECTIONS = {
   'Full Stack Development': {
@@ -364,8 +382,8 @@ export default function OnboardingPage({ onComplete, onBack }) {
   const { state, update, updateUser } = useApp();
   const [step, setStep] = useState(1);
   const [form1, setForm1] = useState({ name: state.user?.name || '', age: state.user?.age || '', profession: state.user?.profession || 'Student' });
-  const [selectedAreas, setSelectedAreas] = useState(['Full Stack Development', 'Prompt Engineering', 'Quantum Computing', 'LLM & Agentic AI', 'Generative AI & RAG']);
-  const [selectedGoal, setSelectedGoal] = useState('Become a Prompt Engineer & AI Architect');
+  const [selectedAreas, setSelectedAreas] = useState([]);
+  const [selectedGoal, setSelectedGoal] = useState('');
   const [customGoal, setCustomGoal] = useState('');
   const [selectedTime, setSelectedTime] = useState('2 Hours');
   const [timeQuery, setTimeQuery] = useState('');
@@ -443,8 +461,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
           setIsPredicting(false);
           return;
         }
-      } catch (err) {
-        console.error("Gemini API call failed, falling back to local model:", err);
+      } catch (_) {
         setPredictionError("Could not connect to Gemini API. Falling back to local predictive emulation.");
       }
     }
@@ -485,10 +502,6 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
     });
   }
 
-  function applyPreset(presetSkills) {
-    setSelectedAreas(presetSkills);
-  }
-
   function toggleSlot(slot) {
     setSelectedSlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
   }
@@ -513,11 +526,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
     });
 
     if (!connectedGoalIds.has(selectedGoal)) {
-      const firstSkill = selectedAreas[0];
-      const match = CONNECTIONS[firstSkill]?.connectedGoals[0];
-      if (match) {
-        setSelectedGoal(match);
-      }
+      setSelectedGoal('');
     }
     setStep(3);
   }, [selectedAreas, selectedGoal, update, updateUser]);
@@ -536,44 +545,39 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
   }
 
   const handleFinalize = useCallback(() => {
-    const finalGoal = customGoal || selectedGoal || 'Become a Prompt Engineer & AI Architect';
-    
-    // Map selected skills to unlocked courses
+    const finalGoal = customGoal || selectedGoal || 'Build consistent personal growth';
+
+    // Map ONLY selected skills/courses (no forced unrelated defaults)
     const unlocked = selectedAreas.map((area, idx) => {
       const match = COURSE_MAPPING[area];
       if (match) {
         return {
           id: match.id,
           title: match.title,
-          progress: idx === 0 ? 12 : 0, // 12% progress on first core course
+          progress: 0,
           current: match.current,
           next: match.next,
           locked: false
         };
       }
-      return null;
-    }).filter(Boolean);
-
-    // Fallbacks or default courses to keep list full (locked status)
-    const defaultLocked = [
-      { id: 'python', title: 'Python Mastery', progress: 68, current: 'Data Structures', next: 'Machine Learning', locked: false },
-      { id: 'ai', title: 'AI Foundations', progress: 42, current: 'Neural Networks', next: 'Model Deployment', locked: false },
-      { id: 'flutter', title: 'Flutter Developer', progress: 24, current: 'Widgets', next: 'State Management', locked: false },
-      { id: 'business', title: 'Business Strategy', progress: 14, current: 'Market Study', next: 'Product Roadmap', locked: true }
-    ];
-
-    const finalCourses = [...unlocked];
-    defaultLocked.forEach(def => {
-      if (!finalCourses.some(c => c.id === def.id)) {
-        finalCourses.push(def);
-      }
+      return {
+        id: area.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        title: area,
+        progress: idx === 0 ? 0 : 0,
+        current: 'Foundations',
+        next: 'Applied Practice',
+        locked: false
+      };
     });
 
-    update({ 
-      onboardingComplete: true, 
-      selectedAreas, 
+    const roadmapTasks = buildRoadmapTasks(selectedAreas, state.tasks || [], finalGoal);
+
+    update({
+      onboardingComplete: true,
+      selectedAreas,
       mainGoal: finalGoal,
-      courses: finalCourses,
+      courses: unlocked,
+      tasks: roadmapTasks,
       quiz: {
         activeTopic: 'all',
         questions: getQuestionsForUserTopics(selectedAreas, 5),
@@ -581,12 +585,14 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
         score: 0,
       }
     });
-    updateUser({ 
-      focusAreas: selectedAreas, 
-      mainGoal: finalGoal 
+    updateUser({
+      focusAreas: selectedAreas,
+      focusTopics: selectedAreas,
+      skills: selectedAreas,
+      mainGoal: finalGoal
     });
     onComplete();
-  }, [selectedAreas, selectedGoal, customGoal, update, updateUser, onComplete]);
+  }, [selectedAreas, selectedGoal, customGoal, state.tasks, update, updateUser, onComplete]);
 
   // Calculate connected goals for selected areas
   const connectedGoalIds = new Set();
@@ -661,31 +667,23 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
         {/* Step 2 */}
         {step === 2 && (
           <div className="onboard-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
               <div>
-                <h3 style={{ margin: 0 }}>What matters most to you?</h3>
+                <h3 style={{ margin: 0 }}>Choose your courses</h3>
                 <p style={{ color: 'var(--muted)', margin: '0.2rem 0 0', fontSize: '0.88rem' }}>
-                  Select up to 5 priority skills (36 available tech & life domains).
+                  Select up to 5 courses of your choice ({SKILL_ITEMS.length} available). No courses are pre-selected.
                 </p>
               </div>
-              <span className="selection-note" style={{ fontWeight: 700, color: '#76f5ff', fontSize: '0.95rem' }}>
+              <span className="selection-note" style={{ fontWeight: 700, color: selectedAreas.length === 5 ? 'var(--sage-600)' : 'var(--text-secondary)', fontSize: '0.95rem' }}>
                 {selectedAreas.length} / 5 Selected
               </span>
             </div>
 
-            {/* Quick Presets */}
-            <div className="quick-preset-row">
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Popular Skill Stacks:</span>
-              <button type="button" className="preset-btn" onClick={() => applyPreset(['Full Stack Development', 'Prompt Engineering', 'Quantum Computing', 'LLM & Agentic AI', 'Generative AI & RAG'])}>
-                ⚡ Next-Gen AI & Tech Stack
-              </button>
-              <button type="button" className="preset-btn" onClick={() => applyPreset(['Full Stack Development', 'Frontend & React', 'Backend & Microservices', 'Cloud & DevOps', 'Database & SQL/NoSQL'])}>
-                💻 Full Stack Engineering
-              </button>
-              <button type="button" className="preset-btn" onClick={() => applyPreset(['Cyber Security', 'Ethical Hacking', 'System Architecture', 'Cloud & DevOps', 'Backend & Microservices'])}>
-                🛡️ Cyber Defense
-              </button>
-            </div>
+            {selectedAreas.length === 5 && (
+              <p style={{ margin: '0 0 0.75rem', fontSize: '0.82rem', color: 'var(--sage-600)', fontWeight: 600 }}>
+                5 of 5 courses selected. Click any selected course to deselect it if you want to pick another.
+              </p>
+            )}
 
             <div className="tag-grid" style={{ maxHeight: '420px', overflowY: 'auto', paddingRight: '0.2rem' }}>
               {SKILL_ITEMS.map(item => {
@@ -870,7 +868,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                         </div>
 
                         <div className="job-salary">
-                          💰 {job.salary}
+                          💰 {formatDualCurrency(job.salary)}
                         </div>
 
                         <div>
@@ -878,8 +876,8 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                             Matching Skills:
                           </span>
                           <div className="job-skills-list">
-                            {job.skills.map(s => (
-                              <span key={s} className="job-skill-badge" style={{ borderColor: selectedAreas.includes(s) ? '#76f5ff' : 'transparent', color: selectedAreas.includes(s) ? '#76f5ff' : '#b5c7ff' }}>
+                            {job.skills.filter(s => selectedAreas.includes(s)).map(s => (
+                              <span key={s} className="job-skill-badge" style={{ borderColor: '#76f5ff', color: '#76f5ff' }}>
                                 {s}
                               </span>
                             ))}

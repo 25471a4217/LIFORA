@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import Modal from '../../components/Modal';
+import { advanceCourseProgress, buildRoadmapTasks, getCourseCurriculum } from '../../services/roadmapGenerator';
 
 function AddTaskModal({ onSave, onClose }) {
   const [form, setForm] = useState({ title: '', goal: '', time: '', duration: '', priority: 'Level 1 🎮' });
@@ -171,8 +172,7 @@ function MissionSprintModal({ task, onComplete, onClose, selectedAreas }) {
         setRecordDuration(d => d + 1);
       }, 1000);
 
-    } catch (err) {
-      console.warn("Microphone not available, using simulated recording:", err);
+    } catch (_) {
       setIsRecording(true);
       setRecordDuration(0);
       timerRef.current = setInterval(() => {
@@ -594,6 +594,41 @@ export default function TasksPage({ addTaskTrigger }) {
     if (addTaskTrigger) setShowAdd(true);
   }, [addTaskTrigger]);
 
+  const selectedCourses = useMemo(
+    () => (state.selectedAreas || state.user?.focusTopics || []).slice(0, 5),
+    [state.selectedAreas, state.user?.focusTopics]
+  );
+
+  // Sync roadmap tasks strictly to the user's selected courses
+  useEffect(() => {
+    if (selectedCourses.length === 0) return;
+    const currentTasks = state.tasks || [];
+    const hasAllCourses = selectedCourses.every((c) =>
+      currentTasks.some((t) => (t.course || t.goal) === c)
+    );
+    const hasUnselectedRoadmap = currentTasks.some(
+      (t) => t.isRoadmap && !selectedCourses.includes(t.course || t.goal)
+    );
+    if (!hasAllCourses || hasUnselectedRoadmap) {
+      update({
+        tasks: buildRoadmapTasks(selectedCourses, currentTasks, state.mainGoal || state.user?.mainGoal || ''),
+      });
+    }
+  }, [selectedCourses, state.tasks, state.mainGoal, state.user?.mainGoal, update]);
+
+  const courseRoadmaps = useMemo(() => {
+    return selectedCourses.map((courseName) => {
+      const curriculum = getCourseCurriculum(courseName);
+      const courseTasks = (state.tasks || [])
+        .filter((t) => (t.course || t.goal) === courseName)
+        .sort((a, b) => (a.order || 99) - (b.order || 99));
+      const done = courseTasks.filter((t) => t.completed).length;
+      const total = courseTasks.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { courseName, goal: curriculum.goal, tasks: courseTasks, done, total, pct };
+    });
+  }, [selectedCourses, state.tasks]);
+
   const filtered = state.tasks.filter(t => {
     if (filter === 'all') return true;
     if (filter === 'completed') return t.completed;
@@ -628,7 +663,7 @@ export default function TasksPage({ addTaskTrigger }) {
     const task = taskToComplete || completeTask;
     const earnedXP = customXP !== undefined ? customXP : (task.xp || 30);
     update({
-      tasks: state.tasks.map(t => t.id === task.id ? { ...t, completed: true, status: 'completed', priority: 'Mission Complete 🏆' } : t)
+      tasks: advanceCourseProgress(state.tasks, task)
     });
     updateUser({ xp: (state.user.xp || 0) + earnedXP });
     setCompleteTask(null);
@@ -679,11 +714,59 @@ export default function TasksPage({ addTaskTrigger }) {
         </div>
       </div>
 
+      {/* Personalized Learning Roadmap (Selected Courses Only) */}
+      <section style={{ marginBottom: '1.75rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
+          <div>
+            <span className="eyebrow">PERSONALIZED LEARNING ROADMAP</span>
+            <h3 style={{ margin: 0, fontSize: '1.25rem' }}>Your Selected Courses (Beginner → Advanced)</h3>
+          </div>
+          <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>
+            {selectedCourses.length} / 5 courses active
+          </span>
+        </div>
+
+        {courseRoadmaps.length === 0 ? (
+          <div className="lf-card" style={{ padding: '1.4rem', color: 'var(--muted)' }}>
+            No courses selected yet. Choose up to 5 courses in Profile &amp; Settings to generate your personalized roadmap and tasks.
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '1rem' }}>
+            {courseRoadmaps.map((rm) => (
+              <article key={rm.courseName} className="lf-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                  <strong style={{ fontSize: '1rem', color: 'var(--text)' }}>{rm.courseName}</strong>
+                  <span className="lf-pill-sage" style={{ fontSize: '0.74rem' }}>{rm.pct}% ({rm.done}/{rm.total})</span>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--muted)', lineHeight: 1.45 }}>
+                  {rm.goal}
+                </p>
+                <div style={{ height: '6px', background: 'var(--border)', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ width: `${rm.pct}%`, height: '100%', background: 'var(--sage-500)', transition: 'width 0.3s ease' }} />
+                </div>
+                <div style={{ display: 'grid', gap: '0.4rem', marginTop: '0.2rem' }}>
+                  {rm.tasks.map((t) => (
+                    <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', padding: '0.42rem 0.6rem', borderRadius: '10px', background: 'var(--surface-strong)' }}>
+                      <span style={{ color: 'var(--text)', textDecoration: t.completed ? 'line-through' : 'none', opacity: t.completed ? 0.6 : 1 }}>
+                        {t.completed ? '✓ ' : `${t.order || ''}. `}{t.level ? `[${t.level}] ` : ''}{t.title}
+                      </span>
+                      <span style={{ color: 'var(--muted)', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
+                        {t.dueDate || t.cadence || ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Filter Tabs */}
       <div className="tab-row" role="tablist">
         {FILTERS.map(f => (
           <button key={f} className={`tab${filter === f ? ' active' : ''}`} onClick={() => setFilter(f)} role="tab">
-            {f === 'today' ? 'Active Missions 🚀' : f === 'completed' ? 'Victories 🏆' : f.charAt(0).toUpperCase() + f.slice(1)}
+            {f === 'today' ? 'Daily Tasks 🚀' : f === 'upcoming' ? 'Weekly Tasks 📅' : f === 'completed' ? 'Completed 🏆' : 'All'}
           </button>
         ))}
       </div>
@@ -719,8 +802,10 @@ export default function TasksPage({ addTaskTrigger }) {
                 </header>
 
                 <div className="task-meta" style={{ marginTop: '1rem' }}>
-                  <span>🕒 {task.time || '10 min'}</span>
-                  <span>⏱️ {task.duration}</span>
+                  <span>🕒 {task.time || '09:30 AM'}</span>
+                  <span>⏱️ {task.duration || '30 min'}</span>
+                  {task.dueDate && <span>📅 Due {task.dueDate}</span>}
+                  {task.cadence && <span>↻ {task.cadence}</span>}
                   <span style={{ color: '#76f5ff', fontWeight: 600 }}>+{task.xp || 30} XP</span>
                 </div>
 
