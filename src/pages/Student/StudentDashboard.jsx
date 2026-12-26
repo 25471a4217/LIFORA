@@ -105,7 +105,7 @@ export default function StudentDashboard({ onNavigate }) {
           <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.96rem', lineHeight: 1.6 }}>
             {upcomingTasks.length > 0
               ? `You have ${upcomingTasks.length} active ${upcomingTasks.length === 1 ? 'task' : 'tasks'} remaining today. Take one calm step at a time.`
-              : 'Your task list is clear for today. Review your goals or write a quick reflection in your journal.'}
+              : 'Your task list is clear for today. Review your schedule or explore your courses.'}
           </p>
         </div>
 
@@ -145,13 +145,21 @@ export default function StudentDashboard({ onNavigate }) {
           <strong>+ Add Task</strong>
           <span>Capture a priority for today</span>
         </button>
-        <button type="button" className="lf-quick-btn" onClick={() => onNavigate('journal')}>
-          <strong>Write Journal Entry</strong>
-          <span>Reflect on your day</span>
+        <button
+          type="button"
+          className="lf-quick-btn"
+          onClick={() => onNavigate('materials', { openUpload: true })}
+        >
+          <strong>📄 + Add PDFs</strong>
+          <span>Upload to My Study Materials</span>
         </button>
-        <button type="button" className="lf-quick-btn" onClick={() => onNavigate('habits')}>
-          <strong>Check In Habits</strong>
-          <span>Keep your daily streak alive</span>
+        <button type="button" className="lf-quick-btn" onClick={() => onNavigate('privacy')}>
+          <strong>Schedule Study Block</strong>
+          <span>Plan focus hours &amp; shield</span>
+        </button>
+        <button type="button" className="lf-quick-btn" onClick={() => onNavigate('learning')}>
+          <strong>Start Learning</strong>
+          <span>Open your course materials</span>
         </button>
         <button type="button" className="lf-quick-btn" onClick={() => onNavigate('coach')}>
           <strong>Ask AI Assistant</strong>

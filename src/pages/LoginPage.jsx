@@ -38,12 +38,13 @@ const PROVIDERS = [
 export default function LoginPage({
   onGoHome,
   onGoRegister,
+  onGoAdminLogin,
   onLoginSuccess,
   oauthError = '',
   prefillEmail = '',
   loginNotice = '',
 }) {
-  const { loginUser } = useApp();
+  const { loginUser, logoutUser } = useApp();
   const { isDark, toggleTheme } = useTheme();
   const [mode, setMode] = useState('login'); // 'login' | 'forgot' | 'reset'
   const [email, setEmail] = useState(prefillEmail || '');
@@ -103,6 +104,13 @@ export default function LoginPage({
     if (!res.success) {
       setStatus('');
       setError(res.error || 'Invalid email or password.');
+      return;
+    }
+
+    if (res.role === 'admin' || res.role === 'ADMIN' || res.role === 'SUPER_ADMIN') {
+      logoutUser();
+      setStatus('');
+      setError('Administrator accounts must sign in through the dedicated Admin Portal Login.');
       return;
     }
 
@@ -481,6 +489,38 @@ export default function LoginPage({
             }}
           >
             {error}
+          </div>
+        )}
+
+        {onGoAdminLogin && (
+          <div style={{
+            marginTop: '1.25rem',
+            paddingTop: '1rem',
+            borderTop: '1px solid var(--border, #e2e8f0)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.5rem',
+            flexWrap: 'wrap',
+            fontSize: '0.82rem',
+            color: 'var(--muted, #64748b)',
+          }}>
+            <span>Administrator account?</span>
+            <button
+              type="button"
+              onClick={onGoAdminLogin}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: '#4f46e5',
+                fontWeight: 700,
+                cursor: 'pointer',
+                fontSize: '0.82rem',
+              }}
+            >
+              Admin Portal Login →
+            </button>
           </div>
         )}
       </main>

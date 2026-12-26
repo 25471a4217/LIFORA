@@ -228,7 +228,7 @@ export default function PrivacySchedulePage() {
   };
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+    <div className="page-content" style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {/* ── HEADER BANNER ─────────────────────────────────────────── */}
       <div className="v-hero-banner">
         <div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { getQuestionsForUserTopics } from '../data/quizQuestions';
 import { buildRoadmapTasks } from '../services/roadmapGenerator';
+import { syncTopicsFromCourses } from '../services/learningLibraryService';
 
 export const SKILL_ITEMS = [
   // Core Tech & AI
@@ -516,6 +517,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
     if (selectedAreas.length === 0) return;
     update({ selectedAreas });
     updateUser({ focusAreas: selectedAreas });
+    syncTopicsFromCourses(state.user, selectedAreas);
 
     const connectedGoalIds = new Set();
     selectedAreas.forEach(area => {
@@ -591,6 +593,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
       skills: selectedAreas,
       mainGoal: finalGoal
     });
+    syncTopicsFromCourses(state.user, selectedAreas);
     onComplete();
   }, [selectedAreas, selectedGoal, customGoal, state.tasks, update, updateUser, onComplete]);
 
@@ -685,7 +688,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
               </p>
             )}
 
-            <div className="tag-grid" style={{ maxHeight: '420px', overflowY: 'auto', paddingRight: '0.2rem' }}>
+            <div className="tag-grid">
               {SKILL_ITEMS.map(item => {
                 const isActive = selectedAreas.includes(item.id);
                 return (
@@ -698,21 +701,19 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                     <div className="tag-card-content">
                       <span className="tag-icon">{item.icon}</span>
                       <span className="tag-label">{item.label}</span>
-                      <span style={{ fontSize: '0.72rem', color: isActive ? '#76f5ff' : 'rgba(0, 0, 0, 0.5)' }}>
-                        {item.tag}
-                      </span>
+                      <span className="tag-category">{item.tag}</span>
                     </div>
                   </button>
                 );
               })}
             </div>
-            
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+
+            <div className="onboard-footer-bar">
               <button type="button" className="back-btn" onClick={() => setStep(1)}>
                 ← Back
               </button>
-              <button className="primary-btn full" onClick={handleStep2} disabled={selectedAreas.length === 0}>
-                Connect Skills to Goals & Jobs →
+              <button className="primary-btn" onClick={handleStep2} disabled={selectedAreas.length === 0}>
+                Connect Skills to Goals &amp; Jobs →
               </button>
             </div>
           </div>
@@ -844,11 +845,11 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                 <div className="jobs-section" style={{ marginTop: '1.25rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontSize: '1.25rem' }}>💼</span>
-                      <strong style={{ fontSize: '1rem', color: '#76f5ff' }}>
-                        Job Roles & Careers Unlocked by Your Selected Skills:
-                      </strong>
-                    </div>
+              <span style={{ fontSize: '1.25rem' }}>💼</span>
+              <strong style={{ fontSize: '1rem', color: 'var(--sage-600)' }}>
+                Job Roles &amp; Careers Unlocked by Your Selected Skills:
+              </strong>
+            </div>
                     <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
                       Market Demand & Compensation
                     </span>
@@ -862,7 +863,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                             <h5 className="job-title">{job.title}</h5>
                             <span className="job-match">{job.matchScore}% Match</span>
                           </div>
-                          <span style={{ fontSize: '0.78rem', color: '#8da9ff', display: 'block', marginTop: '0.2rem' }}>
+                          <span style={{ fontSize: '0.78rem', color: 'var(--sage-600)', fontWeight: 600, display: 'block', marginTop: '0.2rem' }}>
                             {job.demand}
                           </span>
                         </div>
@@ -877,7 +878,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
                           </span>
                           <div className="job-skills-list">
                             {job.skills.filter(s => selectedAreas.includes(s)).map(s => (
-                              <span key={s} className="job-skill-badge" style={{ borderColor: '#76f5ff', color: '#76f5ff' }}>
+                              <span key={s} className="job-skill-badge" style={{ borderColor: 'var(--sage-400)', color: 'var(--sage-700)', background: 'var(--surface-sage)' }}>
                                 {s}
                               </span>
                             ))}
@@ -973,7 +974,7 @@ Return ONLY a valid JSON object matching this structure exactly (do not include 
 
             {/* Time Search Bar */}
             <div style={{ display: 'grid', gap: '0.4rem', marginTop: '0.5rem' }}>
-              <label style={{ fontSize: '0.85rem', color: '#76f5ff', fontWeight: 600 }}>
+              <label style={{ fontSize: '0.85rem', color: 'var(--sage-600)', fontWeight: 700 }}>
                 🔍 Search or Enter Daily Available Time:
               </label>
               <input

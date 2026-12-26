@@ -15,10 +15,12 @@ import AdminActivityLog from './AdminActivityLog';
 import AdminSettings from './AdminSettings';
 import DailyChallengesManagement from './DailyChallengesManagement';
 import PrivacyScheduleManagement from './PrivacyScheduleManagement';
+import LearningLibraryManagement from './LearningLibraryManagement';
 
 const ADMIN_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: '📊' },
   { key: 'students', label: 'Students', icon: '👥' },
+  { key: 'learning-library', label: 'Learning Library', icon: '📚' },
   { key: 'daily-challenges', label: 'Daily Challenges', icon: '⚡' },
   { key: 'privacy-schedule', label: 'Privacy & Focus', icon: '🛡️' },
   { key: 'tasks', label: 'Tasks & Missions', icon: '📋' },
@@ -32,7 +34,7 @@ const ADMIN_NAV = [
 ];
 
 export default function AdminLayout({ onLogout, initialPage = 'dashboard', selectedStudentId = null, onNavigateUrl }) {
-  const { state, switchPortal } = useApp();
+  const { state } = useApp();
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [activeStudentId, setActiveStudentId] = useState(selectedStudentId);
 
@@ -68,6 +70,8 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
         return <DailyChallengesManagement />;
       case 'privacy-schedule':
         return <PrivacyScheduleManagement />;
+      case 'learning-library':
+        return <LearningLibraryManagement />;
       case 'tasks':
         return <TaskManagement onNavigate={navigate} />;
       case 'focus-topics':
@@ -93,12 +97,12 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
   const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="admin-app-frame" style={{ display: 'flex', minHeight: '100vh', background: '#0b1120', color: '#f8fafc' }}>
+    <div className="admin-app-frame" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-page)', color: 'var(--text)' }}>
       {/* ── ADMIN SIDEBAR ────────────────────────────────────────── */}
       <aside style={{
         width: '260px',
-        background: '#0f172a',
-        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'var(--surface)',
+        borderRight: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'column',
         padding: '1.2rem 1rem',
@@ -108,11 +112,11 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
         overflowY: 'auto'
       }}>
         {/* Brand */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.5rem 0.6rem 1.5rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.5rem 0.6rem 1.5rem', borderBottom: '1px solid var(--border)' }}>
           <LogoSymbol id="adminLogo" size={36} />
           <div>
-            <div style={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.02em', color: '#ffffff' }}>LIFORA</div>
-            <div style={{ fontSize: '0.72rem', color: '#8da9ff', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div style={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.02em', color: 'var(--text)' }}>LIFORA</div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--sage-700)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               {isSuperAdmin ? '🛡️ Super Admin OS' : '🛡️ Admin Portal'}
             </div>
           </div>
@@ -134,13 +138,13 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
                   padding: '0.7rem 0.9rem',
                   borderRadius: '12px',
                   border: 'none',
-                  background: isActive ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2))' : 'transparent',
-                  color: isActive ? '#60a5fa' : '#94a3b8',
+                  background: isActive ? 'var(--surface-sage)' : 'transparent',
+                  color: isActive ? 'var(--sage-700)' : 'var(--muted)',
                   fontWeight: isActive ? 700 : 500,
                   fontSize: '0.9rem',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  borderLeft: isActive ? '3px solid #3b82f6' : '3px solid transparent',
+                  borderLeft: isActive ? '3px solid var(--sage-500, #6f8f72)' : '3px solid transparent',
                   transition: 'all 0.15s ease'
                 }}
               >
@@ -152,13 +156,14 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
         </nav>
 
         {/* Admin user info & Logout */}
-        <div style={{ paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.8rem', padding: '0 0.4rem' }}>
             <div style={{
               width: '36px',
               height: '36px',
               borderRadius: '999px',
-              background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
+              background: 'var(--sage-600, #5c7c60)',
+              color: '#ffffff',
               display: 'grid',
               placeItems: 'center',
               fontWeight: 800,
@@ -167,10 +172,10 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
               {adminUser.avatarInitials || 'AD'}
             </div>
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text)' }}>
                 {adminUser.name || 'Admin'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#8da9ff' }}>{adminUser.email}</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{adminUser.email}</div>
             </div>
           </div>
           <button
@@ -185,11 +190,11 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
       </aside>
 
       {/* ── MAIN CONTENT AREA ────────────────────────────────────── */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', background: 'var(--bg-page)' }}>
         {/* Top Header */}
         <header style={{
-          background: '#0f172a',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface)',
+          borderBottom: '1px solid var(--border)',
           padding: '0.9rem 2rem',
           display: 'flex',
           justifyContent: 'space-between',
@@ -199,32 +204,21 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
           zIndex: 20
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{dateStr}</span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>{dateStr}</span>
             <span style={{
               fontSize: '0.72rem',
               padding: '0.2rem 0.6rem',
-              background: isSuperAdmin ? 'rgba(236, 72, 153, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-              color: isSuperAdmin ? '#f472b6' : '#60a5fa',
+              background: isSuperAdmin ? 'rgba(236, 72, 153, 0.18)' : 'var(--surface-sage)',
+              color: isSuperAdmin ? '#f472b6' : 'var(--sage-700)',
               borderRadius: '999px',
               fontWeight: 700,
-              border: isSuperAdmin ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(59, 130, 246, 0.3)'
+              border: isSuperAdmin ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid var(--border)'
             }}>
               {isSuperAdmin ? '👑 SUPER ADMIN ROLE' : '🛡️ ADMIN ROLE'}
             </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <button
-              type="button"
-              className="portal-switch-pill"
-              onClick={() => {
-                switchPortal('student');
-                if (onNavigateUrl) onNavigateUrl('/student/dashboard');
-              }}
-              title="Switch to Student Learning Dashboard"
-            >
-              🎓 Switch to Student Portal
-            </button>
             <button
               type="button"
               className="primary-btn"
@@ -237,7 +231,7 @@ export default function AdminLayout({ onLogout, initialPage = 'dashboard', selec
               type="button"
               className="secondary-btn"
               onClick={() => navigate('announcements')}
-              style={{ padding: '0.5rem 1rem', fontSize: '0.82rem', background: 'rgba(255, 255, 255, 0.08)', color: '#ffffff' }}
+              style={{ padding: '0.5rem 1rem', fontSize: '0.82rem', background: 'var(--surface-sage)', color: 'var(--text)', border: '1px solid var(--border)' }}
             >
               📢 Broadcast Announcement
             </button>

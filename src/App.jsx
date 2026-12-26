@@ -9,12 +9,20 @@ import TermsPage from './pages/TermsPage';
 import OnboardingPage from './pages/OnboardingPage';
 import MainApp from './pages/MainApp/index';
 import AdminLayout from './pages/Admin/AdminLayout';
+import AdminLoginPage from './pages/Admin/AdminLoginPage';
+import AccessDeniedPage from './pages/AccessDeniedPage';
+
+const isAdminRole = (role) => role === 'admin' || role === 'ADMIN' || role === 'SUPER_ADMIN';
 
 export default function App() {
   const { state, loginWithOAuth, logoutUser } = useApp();
 
   const parseRouteFromUrl = useCallback(() => {
     const path = window.location.pathname.toLowerCase();
+
+    if (path === '/admin/login') {
+      return { view: 'admin-login' };
+    }
 
     if (path.startsWith('/admin')) {
       const parts = path.split('/').filter(Boolean);
@@ -24,6 +32,10 @@ export default function App() {
         return { view: 'admin', adminPage: 'student-detail', studentId: paramId };
       }
       return { view: 'admin', adminPage: subPage, studentId: null };
+    }
+
+    if (path === '/student/login') {
+      return { view: 'login' };
     }
 
     if (path.startsWith('/student') || path.startsWith('/app') || path === '/dashboard') {
@@ -39,10 +51,10 @@ export default function App() {
     if (path === '/onboarding') return { view: 'onboarding' };
     if (path === '/splash') return { view: 'splash' };
     if (path === '/' || path === '/home') {
-      return { view: state.authenticated ? (state.role === 'admin' ? 'admin' : 'student') : 'login' };
+      return { view: state.authenticated ? (isAdminRole(state.role) ? 'admin' : 'student') : 'login' };
     }
 
-    return { view: state.authenticated ? (state.role === 'admin' ? 'admin' : 'student') : 'login' };
+    return { view: state.authenticated ? (isAdminRole(state.role) ? 'admin' : 'student') : 'login' };
   }, [state.authenticated, state.role]);
 
   const [route, setRoute] = useState(parseRouteFromUrl);
@@ -71,23 +83,14 @@ export default function App() {
   // Route Guarding
   useEffect(() => {
     if (!state.authenticated) {
-      if (route.view === 'student' || route.view === 'admin') {
-        navigateToUrl('/login', true);
+      if (route.view === 'admin') {
+        navigateToUrl('/admin/login', true);
+      } else if (route.view === 'student') {
+        navigateToUrl('/student/login', true);
       }
       return;
     }
-
-    if (state.role === 'student' && route.view === 'admin') {
-      setSecurityAlert('Access denied: Member accounts cannot open the administrative portal.');
-      navigateToUrl('/student/dashboard', true);
-      setTimeout(() => setSecurityAlert(''), 4000);
-      return;
-    }
-
-    if (state.role === 'admin' && route.view === 'student') {
-      navigateToUrl('/admin/dashboard', true);
-    }
-  }, [state.authenticated, state.role, route.view, navigateToUrl]);
+  }, [state.authenticated, route.view, navigateToUrl]);
 
   // Handle OAuth provider callback (/auth/callback)
   useEffect(() => {
@@ -117,7 +120,7 @@ export default function App() {
   }, [route.view, loginWithOAuth, navigateToUrl]);
 
   function handleLoginSuccess(userRole) {
-    if (userRole === 'admin') {
+    if (isAdminRole(userRole)) {
       navigateToUrl('/admin/dashboard');
     } else if (state.onboardingComplete) {
       navigateToUrl('/student/dashboard');
@@ -127,8 +130,9 @@ export default function App() {
   }
 
   function handleLogout() {
+    const wasAdmin = isAdminRole(state.role);
     logoutUser();
-    navigateToUrl('/');
+    navigateToUrl(wasAdmin ? '/admin/login' : '/student/login', true);
   }
 
   // Suspended Account Screen
@@ -196,11 +200,20 @@ export default function App() {
               </div>
             );
 
+          case 'admin-login':
+            return (
+              <AdminLoginPage
+                onLoginSuccess={() => navigateToUrl('/admin/dashboard', true)}
+                onGoStudentLogin={() => navigateToUrl('/student/login')}
+              />
+            );
+
           case 'login':
             return (
               <LoginPage
                 onGoHome={() => navigateToUrl('/')}
                 onGoRegister={() => { setLoginNotice(''); navigateToUrl('/register'); }}
+                onGoAdminLogin={() => navigateToUrl('/admin/login')}
                 onLoginSuccess={handleLoginSuccess}
                 oauthError={oauthError}
                 prefillEmail={prefillEmail}
@@ -240,9 +253,29 @@ export default function App() {
             );
 
           case 'student':
+            if (isAdminRole(state.role)) {
+              return (
+                <AccessDeniedPage
+                  role={state.role}
+                  attemptedPath={window.location.pathname}
+                  onReturnDashboard={() => navigateToUrl('/admin/dashboard', true)}
+                  onLogout={handleLogout}
+                />
+              );
+            }
             return <MainApp onLogout={handleLogout} onGoHome={() => navigateToUrl('/')} />;
 
           case 'admin':
+            if (!isAdminRole(state.role)) {
+              return (
+                <AccessDeniedPage
+                  role={state.role}
+                  attemptedPath={window.location.pathname}
+                  onReturnDashboard={() => navigateToUrl('/student/dashboard', true)}
+                  onLogout={handleLogout}
+                />
+              );
+            }
             return (
               <AdminLayout
                 onLogout={handleLogout}

@@ -20,12 +20,15 @@ import CommunityPage from './CommunityPage';
 import ProfilePage from './ProfilePage';
 import DailyChallengesPage from './DailyChallengesPage';
 import PrivacySchedulePage from './PrivacySchedulePage';
+import MyStudyMaterialsPage from './MyStudyMaterialsPage';
+import SmartFocusPage from './SmartFocusPage';
 
 const NAV_SECTIONS = [
   {
     title: 'Overview',
     items: [
       { key: 'home', label: 'Dashboard', icon: '⊞' },
+      { key: 'smart-focus', label: 'Smart Focus Mode', icon: '🛡' },
       { key: 'tasks', label: 'Tasks & Planning', icon: '✓' },
       { key: 'privacy', label: 'Calendar & Schedule', icon: '◷' },
     ],
@@ -41,6 +44,7 @@ const NAV_SECTIONS = [
     title: 'Learning & More',
     items: [
       { key: 'learning', label: 'Learning Library', icon: '◫' },
+      { key: 'materials', label: 'My Study Materials', icon: '📄' },
       { key: 'challenges', label: 'Daily Challenges', icon: '⚡' },
       { key: 'quiz', label: 'Practice Quizzes', icon: '?' },
       { key: 'rewards', label: 'Rewards', icon: '★' },
@@ -59,11 +63,12 @@ const MOBILE_NAV = [
 ];
 
 export default function MainApp({ onLogout, onGoHome }) {
-  const { state, switchPortal, handleMarkNotifRead } = useApp();
+  const { state, handleMarkNotifRead } = useApp();
   const { isDark, toggleTheme, setTheme } = useTheme();
   const [page, setPage] = useState('home');
   const [history, setHistory] = useState(['home']);
   const [activeCourseId, setActiveCourseId] = useState('python');
+  const [materialsAutoOpenUpload, setMaterialsAutoOpenUpload] = useState(false);
   const [showCommand, setShowCommand] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifModal, setNotifModal] = useState(false);
@@ -84,7 +89,10 @@ export default function MainApp({ onLogout, onGoHome }) {
     return () => document.removeEventListener('keydown', handler);
   }, []);
 
-  const navigate = useCallback((p) => {
+  const navigate = useCallback((p, options) => {
+    if (p === 'materials' && options?.openUpload) {
+      setMaterialsAutoOpenUpload(true);
+    }
     setPage(p);
     setMobileMenuOpen(false);
     setHistory(prev => (prev[prev.length - 1] === p ? prev : [...prev, p]));
@@ -112,10 +120,20 @@ export default function MainApp({ onLogout, onGoHome }) {
         return <PrivacySchedulePage />;
       case 'priority':
         return <HomePage onNavigate={navigate} />;
+      case 'smart-focus':
+        return <SmartFocusPage />;
       case 'tasks':
         return <TasksPage />;
       case 'learning':
         return <LearningPage onOpenCourse={(id) => { setActiveCourseId(id); navigate('course'); }} />;
+      case 'materials':
+      case 'study-materials':
+        return (
+          <MyStudyMaterialsPage
+            autoOpenUpload={materialsAutoOpenUpload}
+            onConsumeAutoOpen={() => setMaterialsAutoOpenUpload(false)}
+          />
+        );
       case 'course':
         return <CoursePage courseId={activeCourseId} onBack={() => navigate('learning')} />;
       case 'quiz':
@@ -192,14 +210,17 @@ export default function MainApp({ onLogout, onGoHome }) {
         </nav>
 
         <div className="sidebar-footer">
-          <button type="button" className="text-button" style={{ fontSize: '0.82rem' }} onClick={() => setSettingsModal(true)}>
-            Settings
+          <button type="button" className="text-button" onClick={() => setSettingsModal(true)}>
+            <span style={{ width: '18px', textAlign: 'center', opacity: 0.85 }} aria-hidden="true">⚙</span>
+            <span>Settings</span>
           </button>
-          <button type="button" className="text-button" style={{ fontSize: '0.82rem' }} onClick={() => setHelpModal(true)}>
-            Help
+          <button type="button" className="text-button" onClick={() => setHelpModal(true)}>
+            <span style={{ width: '18px', textAlign: 'center', opacity: 0.85 }} aria-hidden="true">?</span>
+            <span>Help</span>
           </button>
-          <button type="button" className="text-button" style={{ fontSize: '0.82rem', color: 'var(--accent-rose)' }} onClick={onLogout}>
-            Sign Out
+          <button type="button" className="text-button" style={{ color: 'var(--accent-rose)' }} onClick={onLogout}>
+            <span style={{ width: '18px', textAlign: 'center', opacity: 0.85 }} aria-hidden="true">↪</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
@@ -255,19 +276,6 @@ export default function MainApp({ onLogout, onGoHome }) {
               title={isDark ? 'Light mode' : 'Dark mode'}
             >
               {isDark ? '☀️' : '🌙'}
-            </button>
-
-            <button
-              type="button"
-              className="portal-switch-pill"
-              onClick={() => {
-                switchPortal('admin');
-                window.history.pushState({}, '', '/admin/dashboard');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              title="Open Admin Portal"
-            >
-              Admin Portal
             </button>
 
             <div className="top-pill">{dateStr}</div>

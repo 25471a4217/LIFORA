@@ -13,7 +13,7 @@ export default function PrivacyScheduleManagement() {
         <div style={{ fontSize: '0.8rem', color: '#6366F1', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           CAMPUS GOVERNANCE · STUDY WELLNESS
         </div>
-        <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', letterSpacing: '-0.02em', color: '#ffffff' }}>
+        <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)' }}>
           Privacy Schedule &amp; Focus Oversight
         </h1>
         <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.95rem' }}>

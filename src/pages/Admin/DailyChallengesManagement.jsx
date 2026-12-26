@@ -87,7 +87,7 @@ export default function DailyChallengesManagement() {
           <div style={{ fontSize: '0.8rem', color: '#FF7E40', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             ACADEMIC CURRICULUM · DAILY ARENA
           </div>
-          <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', letterSpacing: '-0.02em', color: '#ffffff' }}>
+          <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)' }}>
             Daily Challenges Management
           </h1>
           <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.95rem' }}>

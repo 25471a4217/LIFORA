@@ -31,7 +31,45 @@ export async function login(req: Request, res: Response) {
   const accessToken = signAccessToken({ userId: user.id, role: user.role });
   const refreshToken = signRefreshToken({ userId: user.id, role: user.role });
   await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: await hashPassword(refreshToken) } });
-  return res.json({ success: true, data: { user: { id: user.id, name: user.name, email: user.email }, accessToken, refreshToken }, message: 'Login successful' });
+  return res.json({ success: true, data: { user: { id: user.id, name: user.name, email: user.email, role: user.role }, accessToken, refreshToken }, message: 'Login successful' });
+}
+
+export async function studentLogin(req: Request, res: Response) {
+  const { email, password } = req.body;
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    return res.status(401).json({ success: false, error: { code: 'INVALID_CREDENTIALS', message: 'Email or password invalid' } });
+  }
+  const valid = await comparePassword(password, user.passwordHash);
+  if (!valid) {
+    return res.status(401).json({ success: false, error: { code: 'INVALID_CREDENTIALS', message: 'Email or password invalid' } });
+  }
+  if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+    return res.status(403).json({ success: false, error: { code: 'USE_ADMIN_LOGIN', message: 'Administrator accounts must sign in through /admin/login' } });
+  }
+  const accessToken = signAccessToken({ userId: user.id, role: user.role });
+  const refreshToken = signRefreshToken({ userId: user.id, role: user.role });
+  await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: await hashPassword(refreshToken) } });
+  return res.json({ success: true, data: { user: { id: user.id, name: user.name, email: user.email, role: user.role }, accessToken, refreshToken }, message: 'Student login successful' });
+}
+
+export async function adminLogin(req: Request, res: Response) {
+  const { email, password } = req.body;
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    return res.status(401).json({ success: false, error: { code: 'INVALID_CREDENTIALS', message: 'Email or password invalid' } });
+  }
+  const valid = await comparePassword(password, user.passwordHash);
+  if (!valid) {
+    return res.status(401).json({ success: false, error: { code: 'INVALID_CREDENTIALS', message: 'Email or password invalid' } });
+  }
+  if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ success: false, error: { code: 'ADMIN_ONLY', message: 'Access denied: Administrator credentials required' } });
+  }
+  const accessToken = signAccessToken({ userId: user.id, role: user.role });
+  const refreshToken = signRefreshToken({ userId: user.id, role: user.role });
+  await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash: await hashPassword(refreshToken) } });
+  return res.json({ success: true, data: { user: { id: user.id, name: user.name, email: user.email, role: user.role }, accessToken, refreshToken }, message: 'Admin login successful' });
 }
 
 export async function refresh(req: Request, res: Response) {

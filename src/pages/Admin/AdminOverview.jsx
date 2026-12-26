@@ -15,7 +15,7 @@ export default function AdminOverview({ onNavigate }) {
         <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           ADMINISTRATION CONSOLE · SYSTEM OVERVIEW
         </div>
-        <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', letterSpacing: '-0.02em', color: '#ffffff' }}>
+        <h1 style={{ margin: '0.3rem 0 0.4rem', fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)' }}>
           Life OS Operational Dashboard
         </h1>
         <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.95rem' }}>

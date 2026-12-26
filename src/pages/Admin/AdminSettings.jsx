@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useTheme } from '../../context/ThemeContext';
 import { dataService } from '../../services/dataService';
 
 export default function AdminSettings({ isSuperAdmin }) {
   const { state, updateUser } = useApp();
+  const { isDark, setTheme } = useTheme();
   const admin = state.user || {};
 
   const [name, setName] = useState(admin.name || 'Dr. Vikram Malhotra');
@@ -76,7 +78,7 @@ export default function AdminSettings({ isSuperAdmin }) {
         <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           CONFIGURATION &amp; INSTITUTIONAL PREFERENCES
         </div>
-        <h1 style={{ margin: '0.3rem 0 0.2rem', fontSize: '1.8rem', color: '#ffffff' }}>
+        <h1 style={{ margin: '0.3rem 0 0.2rem', fontSize: '1.8rem', fontWeight: 800, color: 'var(--text)' }}>
           Admin Platform Settings
         </h1>
         <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem' }}>
@@ -97,6 +99,53 @@ export default function AdminSettings({ isSuperAdmin }) {
           ✅ {toast}
         </div>
       )}
+
+      {/* ── SECTION 0: APPEARANCE (LIGHT / DARK MODE) ──────────────── */}
+      <section style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '20px',
+        padding: '1.5rem 1.8rem'
+      }}>
+        <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.2rem', color: 'var(--text)' }}>Appearance</h3>
+        <p style={{ margin: '0 0 1rem', fontSize: '0.86rem', color: 'var(--muted)' }}>
+          Choose your preferred display theme for LIFORA.
+        </p>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            style={{
+              padding: '0.65rem 1.25rem',
+              borderRadius: '12px',
+              border: !isDark ? '2px solid var(--sage-500, #6f8f72)' : '1px solid var(--border)',
+              background: !isDark ? 'var(--surface-sage)' : 'transparent',
+              color: 'var(--text)',
+              fontWeight: 700,
+              cursor: 'pointer',
+              fontSize: '0.9rem'
+            }}
+          >
+            ☀️ Light Mode
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            style={{
+              padding: '0.65rem 1.25rem',
+              borderRadius: '12px',
+              border: isDark ? '2px solid var(--sage-500, #6f8f72)' : '1px solid var(--border)',
+              background: isDark ? 'var(--surface-sage)' : 'transparent',
+              color: 'var(--text)',
+              fontWeight: 700,
+              cursor: 'pointer',
+              fontSize: '0.9rem'
+            }}
+          >
+            🌙 Dark Mode
+          </button>
+        </div>
+      </section>
 
       {/* ── SECTION 1: ADMIN PROFILE ──────────────────────────────── */}
       <section style={{

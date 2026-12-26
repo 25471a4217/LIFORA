@@ -77,7 +77,7 @@ export default function NotificationManagement() {
           <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             NOTIFICATION ENGINE &amp; AUDIT LOGS
           </div>
-          <h1 style={{ margin: '0.3rem 0 0.2rem', fontSize: '1.8rem', color: '#ffffff' }}>
+          <h1 style={{ margin: '0.3rem 0 0.2rem', fontSize: '1.8rem', fontWeight: 800, color: 'var(--text)' }}>
             System Notification Management
           </h1>
           <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem' }}>

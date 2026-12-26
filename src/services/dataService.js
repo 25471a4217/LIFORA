@@ -992,6 +992,43 @@ class DataService {
     return { success: true, user: safeUser, role: 'student', token: `lf_session_${newStudent.id}_${Date.now()}` };
   }
 
+  registerAdmin(payload) {
+    const trimmedEmail = (payload.email || '').trim().toLowerCase();
+    const existing = this.data.admins.find(a => (a.email || '').toLowerCase() === trimmedEmail) ||
+                     this.data.students.find(s => (s.email || '').toLowerCase() === trimmedEmail);
+    if (existing) {
+      return {
+        success: false,
+        code: 'ACCOUNT_EXISTS',
+        email: trimmedEmail,
+        error: 'An account with this email already exists. Please switch to Admin Login.'
+      };
+    }
+
+    const salt = this._generateSalt();
+    const displayName = (payload.name || '').trim() || 'Admin User';
+    const newAdmin = {
+      id: `usr-admin-${Date.now()}`,
+      name: displayName,
+      email: trimmedEmail,
+      passwordHash: this._hashWithSalt(payload.password || '', salt),
+      role: 'admin',
+      adminLevel: 'ADMIN',
+      status: 'active',
+      department: (payload.department || '').trim() || 'Academics & Operations',
+      avatarInitials: displayName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      lastLogin: new Date().toISOString()
+    };
+
+    this.data.admins.unshift(newAdmin);
+    this.logActivity(displayName, 'ADMIN_REGISTER', displayName, `New admin account created: ${newAdmin.email}`);
+    this.save();
+    const safeUser = { ...newAdmin };
+    delete safeUser.passwordHash;
+    return { success: true, user: safeUser, role: 'admin', token: `lf_session_${newAdmin.id}_${Date.now()}` };
+  }
+
   getStudentById(id) {
     return this.data.students.find(s => s.id === id);
   }
