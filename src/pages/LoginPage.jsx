@@ -3,37 +3,6 @@ import LogoSymbol from '../components/LogoSymbol';
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import { dataService } from '../services/dataService';
-import { getRedirectUri, startOAuthLogin } from '../services/oauthService';
-
-const GoogleIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
-    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
-    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
-  </svg>
-);
-
-const MicrosoftIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="1" y="1" width="10" height="10" fill="#F25022" rx="1.2" />
-    <rect x="13" y="1" width="10" height="10" fill="#7FBA00" rx="1.2" />
-    <rect x="1" y="13" width="10" height="10" fill="#00A4EF" rx="1.2" />
-    <rect x="13" y="13" width="10" height="10" fill="#FFB900" rx="1.2" />
-  </svg>
-);
-
-const AppleIcon = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-  </svg>
-);
-
-const PROVIDERS = [
-  { id: 'google', label: 'Continue with Google', Icon: GoogleIcon },
-  { id: 'microsoft', label: 'Continue with Microsoft', Icon: MicrosoftIcon },
-  { id: 'apple', label: 'Continue with Apple', Icon: AppleIcon },
-];
 
 export default function LoginPage({
   onGoHome,
@@ -50,7 +19,6 @@ export default function LoginPage({
   const [email, setEmail] = useState(prefillEmail || '');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
-  const [activeProvider, setActiveProvider] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(oauthError);
   const [status, setStatus] = useState(loginNotice || '');
@@ -158,21 +126,6 @@ export default function LoginPage({
     setStatus(res.message);
   }
 
-  async function handleOAuthClick(providerId) {
-    setError('');
-    setActiveProvider(providerId);
-    const label = PROVIDERS.find((p) => p.id === providerId)?.label || 'provider';
-    setStatus(`Redirecting to ${label.replace('Continue with ', '')}...`);
-
-    try {
-      await startOAuthLogin(providerId);
-    } catch (err) {
-      setActiveProvider(null);
-      setStatus('');
-      setError(err?.message || `Unable to start sign-in. Callback URL: ${getRedirectUri()}`);
-    }
-  }
-
   return (
     <div className="auth-page">
       <div
@@ -217,7 +170,7 @@ export default function LoginPage({
           </h1>
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
             {mode === 'login'
-              ? 'Log in with your email or continue with a connected account.'
+              ? 'Log in with your email and password.'
               : mode === 'forgot'
                 ? 'Enter your registered email to receive a password reset step.'
                 : 'Create and confirm your new LIFORA password.'}
@@ -294,69 +247,19 @@ export default function LoginPage({
                 type="submit"
                 className="primary-btn"
                 style={{ width: '100%', marginTop: '0.2rem' }}
-                disabled={loading || Boolean(activeProvider)}
+                disabled={loading}
               >
                 {loading ? 'Logging in...' : 'Login'}
               </button>
             </form>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                margin: '1.25rem 0',
-                color: 'var(--muted)',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-              }}
-            >
-              <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
-              <span>or</span>
-              <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
-            </div>
-
-            <div style={{ display: 'grid', gap: '0.7rem' }}>
-              {PROVIDERS.map(({ id, label, Icon }) => {
-                const isLoading = activeProvider === id;
-                const isDisabled = Boolean(activeProvider) || loading;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleOAuthClick(id)}
-                    disabled={isDisabled}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.7rem',
-                      padding: '0.82rem 1rem',
-                      borderRadius: '13px',
-                      border: '1px solid var(--border-strong)',
-                      background: 'var(--surface)',
-                      color: 'var(--text)',
-                      fontSize: '0.93rem',
-                      fontWeight: 600,
-                      cursor: isDisabled ? 'not-allowed' : 'pointer',
-                      opacity: isDisabled && !isLoading ? 0.65 : 1,
-                    }}
-                  >
-                    <Icon />
-                    <span>{isLoading ? 'Connecting...' : label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div style={{ marginTop: '1.25rem', textAlign: 'center' }}>
+            <div style={{ marginTop: '1rem', textAlign: 'center' }}>
               <button
                 type="button"
                 className="secondary-btn"
                 style={{ width: '100%' }}
                 onClick={onGoRegister}
-                disabled={loading || Boolean(activeProvider)}
+                disabled={loading}
               >
                 Create Account
               </button>
